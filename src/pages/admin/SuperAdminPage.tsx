@@ -24,6 +24,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { superadminAuthService } from '../../services/client';
+import { APP_NAME } from '../../lib/constants';
 import type { Shop } from '../../types';
 
 const UNLOCK_KEY = 'boutik_superadmin_unlocked';
@@ -96,7 +97,7 @@ export function SuperAdminPage() {
           </div>
           <div>
             <p className="font-display font-bold text-lg">Espace Superadmin</p>
-            <p className="text-sm text-[var(--color-ink-soft)]">Réservé à l'opérateur de la plateforme Boutik</p>
+            <p className="text-sm text-[var(--color-ink-soft)]">Réservé à l'opérateur de la plateforme {APP_NAME}</p>
           </div>
           <Input
             type="email"

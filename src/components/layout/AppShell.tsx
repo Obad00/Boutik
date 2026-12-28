@@ -7,6 +7,7 @@ import { useShop } from '../../hooks/useShop';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { BluetoothStatus } from './BluetoothStatus';
+import { APP_NAME } from '../../lib/constants';
 
 export function AppShell() {
   const { shop } = useShop();
@@ -22,7 +23,7 @@ export function AppShell() {
             <div className="w-9 h-9 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
               <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-4 h-4" />
             </div>
-            <p className="font-display font-bold truncate">{shop?.name ?? 'Boutik'}</p>
+            <p className="font-display font-bold truncate">{shop?.name ?? APP_NAME}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <BluetoothStatus compact />

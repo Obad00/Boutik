@@ -110,8 +110,8 @@ const customersB: Customer[] = [
 
 export const db: Database = {
   shops: [
-    { id: SHOP_A, name: 'Boutik Sandaga', address: 'Marché Sandaga, Dakar', phone: '33 821 00 00', is_active: true, created_at: nowISO() },
-    { id: SHOP_B, name: 'Boutik Thiès Centre', address: 'Avenue Général de Gaulle, Thiès', phone: '33 951 00 00', is_active: true, created_at: nowISO() },
+    { id: SHOP_A, name: 'Boutique Sandaga', address: 'Marché Sandaga, Dakar', phone: '33 821 00 00', is_active: true, created_at: nowISO() },
+    { id: SHOP_B, name: 'Boutique Thiès Centre', address: 'Avenue Général de Gaulle, Thiès', phone: '33 951 00 00', is_active: true, created_at: nowISO() },
   ],
   categories: [
     { id: catA.boissons, shop_id: SHOP_A, name: 'Boissons' },
@@ -128,8 +128,8 @@ export const db: Database = {
   cashMovements: [],
   creditPayments: [],
   settings: [
-    { id: uid('set'), shop_id: SHOP_A, shop_name: 'Boutik Sandaga', address: 'Marché Sandaga, Dakar', phone: '33 821 00 00', receipt_footer: 'Merci de votre visite !', admin_pin: '1234' },
-    { id: uid('set'), shop_id: SHOP_B, shop_name: 'Boutik Thiès Centre', address: 'Avenue Général de Gaulle, Thiès', phone: '33 951 00 00', receipt_footer: 'Merci de votre visite !', admin_pin: '1234' },
+    { id: uid('set'), shop_id: SHOP_A, shop_name: 'Boutique Sandaga', address: 'Marché Sandaga, Dakar', phone: '33 821 00 00', receipt_footer: 'Merci de votre visite !', admin_pin: '1234' },
+    { id: uid('set'), shop_id: SHOP_B, shop_name: 'Boutique Thiès Centre', address: 'Avenue Général de Gaulle, Thiès', phone: '33 951 00 00', receipt_footer: 'Merci de votre visite !', admin_pin: '1234' },
   ],
   shopCodes: { SANDAGA: SHOP_A, THIES: SHOP_B },
 };

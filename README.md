@@ -1,4 +1,4 @@
-# Boutik — PWA de gestion pour boutiques de quartier
+# ETAL — PWA de gestion pour boutiques de quartier
 
 MVP React + Vite + TypeScript + Tailwind CSS, multi-tenant, prêt à être branché sur Supabase.
 
@@ -26,8 +26,8 @@ L'app a deux niveaux d'accès distincts :
 Deux boutiques de démonstration sont pré-créées pour tester l'isolation multi-tenant
 sans passer par le superadmin :
 
-- Code **SANDAGA** → Boutik Sandaga (Dakar) — catalogue complet, clients à crédit, etc.
-- Code **THIES** → Boutik Thiès Centre — catalogue réduit, données distinctes
+- Code **SANDAGA** → Boutique Sandaga (Dakar) — catalogue complet, clients à crédit, etc.
+- Code **THIES** → Boutique Thiès Centre — catalogue réduit, données distinctes
 
 Le code PIN admin (gestion produits/catégories/clients/paramètres, différent du PIN
 superadmin) est **1234** par défaut pour chaque boutique — modifiable dans
