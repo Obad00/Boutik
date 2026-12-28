@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Package, SearchX } from 'lucide-react';
 import { useShop } from '../hooks/useShop';
 import { useProductsStore } from '../store/productsStore';
 import { useCustomersStore } from '../store/customersStore';
@@ -12,6 +13,7 @@ import { ProductGrid } from '../components/sale/ProductGrid';
 import { Cart } from '../components/sale/Cart';
 import { CartDrawer } from '../components/sale/CartDrawer';
 import { PaymentModal } from '../components/sale/PaymentModal';
+import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
 import { ReceiptCard } from '../components/receipt/ReceiptCard';
 import type { PaymentMode } from '../types';
@@ -20,6 +22,7 @@ export function SalePage() {
   const { shop_id } = useShop();
   const products = useProductsStore((s) => s.products);
   const categories = useProductsStore((s) => s.categories);
+  const loadingProducts = useProductsStore((s) => s.isLoading);
   const fetchProducts = useProductsStore((s) => s.fetchAll);
 
   const customers = useCustomersStore((s) => s.customers);
@@ -36,6 +39,8 @@ export function SalePage() {
 
   const createOrder = useOrdersStore((s) => s.createOrder);
   const printer = usePrinter();
+
+  const inCart = useMemo(() => Object.fromEntries(lines.map((l) => [l.product_id, l.quantity])), [lines]);
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | null>(null);
@@ -124,12 +129,23 @@ export function SalePage() {
     <div className="px-4 md:px-6 pt-4 md:pt-6 pb-4">
       <div className="flex gap-6 max-w-7xl mx-auto">
         <div className="flex-1 min-w-0 flex flex-col gap-4">
-          <ProductSearchBar value={search} onChange={setSearch} />
-          <CategoryFilter categories={categories} selected={category} onSelect={setCategory} />
-          <ProductGrid products={filtered} onAdd={(p) => addProduct(p, 1)} />
+          {/* Collé sous l'en-tête : avec 100 articles, la recherche reste à portée. */}
+          <div className="sticky top-[calc(max(env(safe-area-inset-top),0.5rem)+3.25rem)] lg:top-0 z-20 -mx-4 md:-mx-6 lg:mx-0 px-4 md:px-6 lg:px-0 -mt-4 md:-mt-6 pt-4 md:pt-6 pb-2 -mb-2 bg-[var(--color-canvas)] flex flex-col gap-2.5">
+            <ProductSearchBar value={search} onChange={setSearch} />
+            <CategoryFilter categories={categories} selected={category} onSelect={setCategory} />
+          </div>
+          {filtered.length > 0 ? (
+            <ProductGrid products={filtered} inCart={inCart} onAdd={(p) => addProduct(p, 1)} />
+          ) : products.length > 0 ? (
+            <EmptyState icon={<SearchX size={22} />} title="Aucun article trouvé" subtitle="Essayez un autre nom ou une autre catégorie." />
+          ) : (
+            loadingProducts && <EmptyState icon={<Package size={22} />} title="Chargement des articles…" />
+          )}
+          {/* Place de la barre du panier, pour voir le dernier article en entier. */}
+          <div className="h-16 lg:hidden" />
         </div>
 
-        <div className="hidden lg:block w-[340px] shrink-0 sticky top-6 self-start bg-[var(--color-surface)] rounded-[var(--radius-card-lg)] shadow-[0_8px_30px_-8px_rgba(19,26,44,0.18)] p-5 h-[calc(100vh-3rem)]">
+        <div className="hidden lg:block w-[360px] shrink-0 sticky top-6 self-start bg-[var(--color-surface)] rounded-[var(--radius-card-lg)] border border-[var(--color-border)] p-5 h-[calc(100vh-3rem)]">
           <h2 className="font-display font-bold text-lg mb-4">Panier</h2>
           <div className="h-[calc(100%-2.5rem)]">
             <Cart onCheckout={() => setPaymentOpen(true)} />

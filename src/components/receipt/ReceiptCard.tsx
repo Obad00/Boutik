@@ -1,6 +1,7 @@
 import { Printer, Bluetooth, Check } from 'lucide-react';
 import type { Order } from '../../types';
 import { formatFCFA } from '../../lib/currency';
+import { formatQuantity } from '../../lib/quantity';
 import { Button } from '../ui/Button';
 
 interface Props {
@@ -34,45 +35,48 @@ export function ReceiptCard({
   return (
     <div className="flex flex-col gap-5">
       {/* Confirmation */}
-      <div className="flex flex-col items-center gap-2 py-2">
-        <div className="w-14 h-14 rounded-full bg-[var(--color-cash-in-soft)] flex items-center justify-center">
-          <Check size={26} className="text-[var(--color-cash-in)]" strokeWidth={3} />
+      <div role="status" className="flex items-center gap-3 rounded-xl bg-[var(--color-cash-in-soft)] p-4">
+        <div className="w-10 h-10 shrink-0 rounded-full bg-[var(--color-cash-in)] text-white flex items-center justify-center">
+          <Check size={22} strokeWidth={3} aria-hidden="true" />
         </div>
-        <p className="font-display font-bold text-lg">Vente enregistrée</p>
+        <div className="min-w-0">
+          <p className="font-semibold text-sm">Vente enregistrée</p>
+          <p className="font-display font-bold text-2xl font-mono-num leading-tight whitespace-nowrap">{formatFCFA(order.total)}</p>
+        </div>
       </div>
 
       {/* Aperçu du ticket */}
-      <div className="bg-white rounded-2xl shadow-[0_4px_20px_-6px_rgba(19,26,44,0.15)] p-5 font-mono-num text-sm">
+      <div className="bg-white rounded-xl border border-[var(--color-border)] p-4 font-mono-num text-sm">
         <div className="text-center mb-3">
           <p className="font-display font-bold text-base">{shopName}</p>
-          <p className="text-[var(--color-ink-faint)] text-xs">{address}</p>
-          <p className="text-[var(--color-ink-faint)] text-xs mt-1">
+          <p className="text-[var(--color-ink-soft)] text-xs">{address}</p>
+          <p className="text-[var(--color-ink-soft)] text-xs mt-1">
             {new Date(order.created_at).toLocaleString('fr-FR')}
           </p>
         </div>
-        <div className="border-t border-dashed border-[var(--color-border)] my-3" />
+        <div className="border-t border-dashed border-[var(--color-border-strong)] my-3" />
         <div className="flex flex-col gap-1.5">
           {order.items.map((item) => (
-            <div key={item.id} className="flex justify-between gap-2">
-              <span className="text-[var(--color-ink-soft)]">
-                {item.quantity} x {item.product_name}
+            <div key={item.id} className="flex justify-between gap-3">
+              <span className="min-w-0 break-words">
+                {formatQuantity(item.quantity)} x {item.product_name}
               </span>
-              <span>{formatFCFA(item.unit_price * item.quantity)}</span>
+              <span className="whitespace-nowrap">{formatFCFA(item.unit_price * item.quantity)}</span>
             </div>
           ))}
         </div>
-        <div className="border-t border-dashed border-[var(--color-border)] my-3" />
+        <div className="border-t border-dashed border-[var(--color-border-strong)] my-3" />
         <div className="flex justify-between font-bold text-base">
           <span>TOTAL</span>
-          <span>{formatFCFA(order.total)}</span>
+          <span className="whitespace-nowrap">{formatFCFA(order.total)}</span>
         </div>
-        <p className="text-xs text-[var(--color-ink-faint)] mt-2">
+        <p className="text-xs text-[var(--color-ink-soft)] mt-2">
           {order.payment_mode === 'cash'
             ? 'Paiement comptant'
             : `Paiement à crédit — ${order.customer_name}`}
         </p>
         {footer && (
-          <p className="text-center text-xs text-[var(--color-ink-faint)] mt-3 pt-3 border-t border-dashed border-[var(--color-border)]">
+          <p className="text-center text-xs text-[var(--color-ink-soft)] mt-3 pt-3 border-t border-dashed border-[var(--color-border-strong)]">
             {footer}
           </p>
         )}
@@ -83,7 +87,6 @@ export function ReceiptCard({
         {/* Impression système — universel */}
         <Button
           variant="secondary"
-          size="lg"
           fullWidth
           icon={<Printer size={18} />}
           onClick={onPrintWindow}
@@ -95,7 +98,6 @@ export function ReceiptCard({
         {/* Impression Bluetooth — Chrome/Edge uniquement */}
         <Button
           variant="secondary"
-          size="lg"
           fullWidth
           icon={<Bluetooth size={18} />}
           onClick={onPrintBluetooth}
@@ -113,6 +115,10 @@ export function ReceiptCard({
               : 'Imprimer (Bluetooth)'}
         </Button>
 
+      </div>
+
+      {/* Toujours visible, même avec un long ticket. */}
+      <div className="sticky -bottom-5 sm:rounded-b-2xl -mx-5 -mb-5 px-5 py-4 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
         <Button size="lg" fullWidth onClick={onDone}>
           Nouvelle vente
         </Button>

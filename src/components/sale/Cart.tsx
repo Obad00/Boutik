@@ -4,6 +4,8 @@ import { QuantitySelector } from './QuantitySelector';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { formatFCFA } from '../../lib/currency';
+import { unitLabel } from '../../lib/quantity';
+import type { ProductUnit } from '../../types';
 
 export function Cart({ onCheckout }: { onCheckout: () => void }) {
   const lines = useCartStore((s) => s.lines);
@@ -24,35 +26,42 @@ export function Cart({ onCheckout }: { onCheckout: () => void }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto flex flex-col gap-2.5 no-scrollbar">
+      <ul className="flex-1 min-h-0 overflow-y-auto flex flex-col divide-y divide-[var(--color-border)]">
         {lines.map((line) => (
-          <div key={line.product_id} className="flex items-center gap-3 bg-black/[0.02] rounded-2xl p-3">
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm text-[var(--color-ink)] truncate">{line.product_name}</p>
-              <p className="font-mono-num text-xs text-[var(--color-ink-faint)]">
-                {formatFCFA(line.unit_price)} / {line.unit}
-              </p>
+          <li key={line.product_id} className="py-3 first:pt-0 flex flex-col gap-2">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium text-sm leading-snug line-clamp-2 break-words">{line.product_name}</p>
+                <p className="font-mono-num text-xs text-[var(--color-ink-soft)] mt-0.5">
+                  {formatFCFA(line.unit_price)} / {unitLabel(line.unit as ProductUnit)}
+                </p>
+              </div>
+              <p className="font-mono-num font-bold text-base whitespace-nowrap">{formatFCFA(line.unit_price * line.quantity)}</p>
             </div>
-            <QuantitySelector
-              quantity={line.quantity}
-              onIncrement={() => increment(line.product_id)}
-              onDecrement={() => decrement(line.product_id)}
-            />
-            <button
-              onClick={() => removeLine(line.product_id)}
-              className="tap-scale w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-cash-out)] hover:bg-[var(--color-cash-out-soft)]"
-              aria-label="Retirer"
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
+            <div className="flex items-center justify-between">
+              <QuantitySelector
+                quantity={line.quantity}
+                unit={unitLabel(line.unit as ProductUnit, line.quantity)}
+                onIncrement={() => increment(line.product_id)}
+                onDecrement={() => decrement(line.product_id)}
+              />
+              <button
+                type="button"
+                onClick={() => removeLine(line.product_id)}
+                className="tap-scale w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-cash-out)] hover:bg-[var(--color-cash-out-soft)]"
+                aria-label={`Retirer ${line.product_name}`}
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="pt-4 mt-2 border-t border-[var(--color-border)] flex flex-col gap-3">
-        <div className="flex items-center justify-between">
+      <div className="pt-4 border-t border-[var(--color-border)] flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
           <span className="font-medium text-[var(--color-ink-soft)]">Total</span>
-          <span className="font-display font-bold text-2xl font-mono-num">{formatFCFA(total)}</span>
+          <span className="font-display font-bold text-3xl font-mono-num whitespace-nowrap">{formatFCFA(total)}</span>
         </div>
         <Button size="lg" fullWidth onClick={onCheckout}>
           Encaisser
