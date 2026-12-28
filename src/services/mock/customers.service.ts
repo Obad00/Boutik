@@ -1,5 +1,6 @@
 import type { ICustomersService } from '../interfaces';
 import type { Customer, CustomerInput } from '../../types';
+import { ServiceError } from '../errors';
 import { db, uid, nowISO } from './db';
 
 const delay = (ms = 100) => new Promise((r) => setTimeout(r, ms));
@@ -33,6 +34,11 @@ class MockCustomersService implements ICustomersService {
   async remove(shop_id: string, id: string): Promise<void> {
     await delay();
     const idx = db.customers.findIndex((x) => x.shop_id === shop_id && x.id === id);
+    const hasHistory =
+      (db.customers[idx]?.current_debt ?? 0) !== 0 ||
+      db.orders.some((o) => o.customer_id === id) ||
+      db.creditPayments.some((p) => p.customer_id === id);
+    if (hasHistory) throw new ServiceError('Ce client a un historique. Il ne peut pas être supprimé.', 409);
     if (idx >= 0) db.customers.splice(idx, 1);
   }
 

@@ -1,5 +1,6 @@
 import type { IProductsService } from '../interfaces';
-import type { Product, ProductInput } from '../../types';
+import type { Product, ProductInput, ProductUpdate } from '../../types';
+import { ServiceError } from '../errors';
 import { db, uid, nowISO } from './db';
 
 const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms));
@@ -22,16 +23,26 @@ class MockProductsService implements IProductsService {
     return product;
   }
 
-  async update(shop_id: string, id: string, input: Partial<ProductInput>): Promise<Product> {
+  async update(shop_id: string, id: string, input: ProductUpdate): Promise<Product> {
     await delay();
     const p = db.products.find((x) => x.shop_id === shop_id && x.id === id);
     if (!p) throw new Error('Produit introuvable pour cette boutique');
-    Object.assign(p, input);
+    const { expected_stock, ...fields } = input;
+    if (fields.stock_quantity !== undefined && expected_stock !== undefined && expected_stock !== p.stock_quantity) {
+      throw new ServiceError("Le stock a changé entre-temps. Rien n'a été enregistré.", 409, {
+        code: 'stock_changed',
+        stock_quantity: p.stock_quantity,
+      });
+    }
+    Object.assign(p, fields);
     return p;
   }
 
   async remove(shop_id: string, id: string): Promise<void> {
     await delay();
+    const hasHistory =
+      db.stockMovements.some((m) => m.product_id === id) || db.orders.some((o) => o.items.some((i) => i.product_id === id));
+    if (hasHistory) throw new ServiceError('Ce produit a un historique. Il ne peut pas être supprimé.', 409);
     const idx = db.products.findIndex((x) => x.shop_id === shop_id && x.id === id);
     if (idx >= 0) db.products.splice(idx, 1);
   }

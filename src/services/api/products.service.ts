@@ -1,5 +1,5 @@
 import type { IProductsService } from '../interfaces';
-import type { Product, ProductInput } from '../../types';
+import type { Product, ProductInput, ProductUpdate } from '../../types';
 import { apiFetch } from './http';
 
 class ApiProductsService implements IProductsService {
@@ -19,7 +19,7 @@ class ApiProductsService implements IProductsService {
     return apiFetch<Product>('/products', { method: 'POST', body: input });
   }
 
-  async update(_shop_id: string, id: string, input: Partial<ProductInput>): Promise<Product> {
+  async update(_shop_id: string, id: string, input: ProductUpdate): Promise<Product> {
     return apiFetch<Product>(`/products/${id}`, { method: 'PUT', body: input });
   }
 
