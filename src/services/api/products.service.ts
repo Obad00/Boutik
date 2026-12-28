@@ -26,10 +26,6 @@ class ApiProductsService implements IProductsService {
   async remove(_shop_id: string, id: string): Promise<void> {
     await apiFetch<{ ok: true }>(`/products/${id}`, { method: 'DELETE' });
   }
-
-  async adjustStock(_shop_id: string, id: string, delta: number): Promise<Product> {
-    return apiFetch<Product>(`/products/${id}/adjust-stock`, { method: 'POST', body: { delta } });
-  }
 }
 
 export const productsService = new ApiProductsService();

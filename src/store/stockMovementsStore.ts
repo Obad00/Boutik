@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { StockMovement } from '../types';
-import { stockMovementsService, productsService } from '../services/client';
+import { stockMovementsService } from '../services/client';
 
 interface StockMovementsState {
   movements: StockMovement[];
@@ -20,7 +20,7 @@ export const useStockMovementsStore = create<StockMovementsState>((set, get) => 
   },
 
   restock: async (shop_id, product_id, product_name, quantity) => {
-    await productsService.adjustStock(shop_id, product_id, quantity);
+    // Un seul appel : il ajoute la quantité au stock et trace le mouvement.
     await stockMovementsService.record(shop_id, product_id, product_name, 'in', quantity, 'Réapprovisionnement');
     await get().fetchAll(shop_id);
   },
