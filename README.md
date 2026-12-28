@@ -6,8 +6,12 @@ MVP React + Vite + TypeScript + Tailwind CSS, multi-tenant, prêt à être branc
 
 ```bash
 npm install
+cp .env.example .env.development.local
 npm run dev
 ```
+
+`VITE_API_URL` est obligatoire : sans elle, `npm run dev` et `npm run build` s'arrêtent. Un build de
+production exige une adresse https. Tests : `npm test`.
 
 Puis ouvrez `http://localhost:5173`.
 

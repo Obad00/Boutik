@@ -5,8 +5,8 @@
 
 import { ServiceError } from '../errors';
 
-// const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000/api';
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://boutik.meblo.cloud/api';
+// Aucune adresse par défaut : vite.config.ts arrête déjà le dev et le build si elle manque.
+const API_URL = import.meta.env.VITE_API_URL as string | undefined;
 
 export type AuthScope = 'shop' | 'superadmin' | 'none';
 
@@ -34,6 +34,8 @@ interface ApiFetchOptions {
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  if (!API_URL) throw new Error('VITE_API_URL manque : aucune requête envoyée.');
+
   const { method = 'GET', body, scope = 'shop' } = options;
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
