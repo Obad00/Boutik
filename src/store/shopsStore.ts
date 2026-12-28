@@ -10,6 +10,8 @@ interface ShopWithCode extends Shop {
 interface ShopsState {
   shops: ShopWithCode[];
   isLoading: boolean;
+  /** La liste affichée n'a pas pu être chargée ou mise à jour. */
+  error: boolean;
   lastCreatedCode: string | null;
   fetchAll: () => Promise<void>;
   createShop: (input: CreateShopInput) => Promise<CreatedShop>;
@@ -21,15 +23,20 @@ interface ShopsState {
 export const useShopsStore = create<ShopsState>((set, get) => ({
   shops: [],
   isLoading: false,
+  error: false,
   lastCreatedCode: null,
 
   fetchAll: async () => {
-    set({ isLoading: true });
-    const shops = await shopsService.list();
-    const withCodes = await Promise.all(
-      shops.map(async (s) => ({ ...s, code: (await shopsService.getCode(s.id)) ?? '—' }))
-    );
-    set({ shops: withCodes, isLoading: false });
+    set({ isLoading: true, error: false });
+    try {
+      const shops = await shopsService.list();
+      const withCodes = await Promise.all(
+        shops.map(async (s) => ({ ...s, code: (await shopsService.getCode(s.id)) ?? '—' }))
+      );
+      set({ shops: withCodes, isLoading: false });
+    } catch {
+      set({ isLoading: false, error: true });
+    }
   },
 
   createShop: async (input) => {

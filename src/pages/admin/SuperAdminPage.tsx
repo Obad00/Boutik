@@ -13,6 +13,7 @@ import {
   LogOut,
   BarChart3,
   List,
+  AlertCircle,
   Eye,
   EyeOff,
   KeyRound,
@@ -22,6 +23,7 @@ import { CreateShopForm } from '../../components/admin/CreateShopForm';
 import { ShopSecurityModal } from '../../components/admin/ShopSecurityModal';
 import { PlatformStatsPanel } from '../../components/admin/PlatformStatsPanel';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { Badge } from '../../components/ui/Badge';
 import { BrandScreen } from '../../components/brand/BrandScreen';
 import { Logo } from '../../components/brand/Logo';
@@ -48,6 +50,8 @@ export function SuperAdminPage() {
   const [shopFilter, setShopFilter] = useState<ShopFilter>('active');
 
   const shops = useShopsStore((s) => s.shops);
+  const shopsLoading = useShopsStore((s) => s.isLoading);
+  const shopsError = useShopsStore((s) => s.error);
   const fetchAll = useShopsStore((s) => s.fetchAll);
   const createShop = useShopsStore((s) => s.createShop);
   const updateShop = useShopsStore((s) => s.updateShop);
@@ -201,7 +205,38 @@ export function SuperAdminPage() {
 
         {tab === 'stats' && <PlatformStatsPanel />}
 
-        {tab === 'shops' && (
+        {tab === 'shops' && shopsError && (
+          <div
+            role="alert"
+            className={
+              shops.length === 0
+                ? 'flex flex-col items-center pb-10'
+                : 'flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--color-warning-soft)] text-[var(--color-ink)] p-4'
+            }
+          >
+            {shops.length === 0 ? (
+              <EmptyState
+                icon={<AlertCircle size={22} />}
+                title="Impossible de charger les boutiques"
+                subtitle="Vérifiez votre connexion, puis réessayez."
+              />
+            ) : (
+              <p className="flex items-center gap-2 text-sm">
+                <AlertCircle size={18} className="shrink-0 text-[var(--color-warning)]" aria-hidden="true" />
+                Impossible de charger les boutiques. La liste affichée n'est peut-être pas à jour.
+              </p>
+            )}
+            <Button variant="secondary" onClick={() => void fetchAll()}>
+              Réessayer
+            </Button>
+          </div>
+        )}
+
+        {tab === 'shops' && shopsLoading && shops.length === 0 && (
+          <EmptyState icon={<Store size={22} />} title="Chargement des boutiques…" />
+        )}
+
+        {tab === 'shops' && (shops.length > 0 || (!shopsError && !shopsLoading)) && (
           <>
             <div className="flex bg-black/[0.04] rounded-full p-1 text-xs font-semibold self-start">
               <button
