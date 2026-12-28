@@ -4,7 +4,7 @@ import { useAuthStore } from './store/authStore';
 
 function App() {
   const init = useAuthStore((s) => s.init);
-  const logout = useAuthStore((s) => s.logout);
+  const disconnected = useAuthStore((s) => s.disconnected);
 
   useEffect(() => {
     init();
@@ -14,10 +14,19 @@ function App() {
     // Un 401 sur un appel boutique (token expiré/révoqué) doit faire
     // retomber l'app en état déconnecté plutôt que de rester bloquée sur
     // des requêtes qui échouent en boucle — voir http.ts.
-    const onUnauthorized = () => logout();
+    const onUnauthorized = () => disconnected();
     window.addEventListener('boutik:shop-unauthorized', onUnauthorized);
     return () => window.removeEventListener('boutik:shop-unauthorized', onUnauthorized);
-  }, [logout]);
+  }, [disconnected]);
+
+  useEffect(() => {
+    // Connexion ou déconnexion dans un autre onglet : ils partagent la même session.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'boutik_session') window.location.reload();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   return <AppRouter />;
 }

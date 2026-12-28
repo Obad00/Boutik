@@ -25,7 +25,8 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   createOrder: async (shop_id, input) => {
     const order = await ordersService.create(shop_id, input);
     set({ lastOrder: order });
-    await get().fetchAll(shop_id);
+    // La vente est enregistrée : une actualisation ratée ne doit pas la faire recommencer.
+    await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
     return order;
   },
 }));

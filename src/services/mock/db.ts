@@ -8,6 +8,7 @@ import type {
   CashMovement,
   CreditPayment,
   ShopSettings,
+  SecurityEvent,
 } from '../../types';
 
 export function uid(prefix: string): string {
@@ -16,6 +17,13 @@ export function uid(prefix: string): string {
 
 export function nowISO(): string {
   return new Date().toISOString();
+}
+
+/** Accès d'une boutique. Pas de secret : boutique pas encore activée. */
+interface ShopAccess {
+  secret?: string;
+  activation_code?: string;
+  events: SecurityEvent[];
 }
 
 interface Database {
@@ -29,6 +37,7 @@ interface Database {
   creditPayments: CreditPayment[];
   settings: ShopSettings[];
   shopCodes: Record<string, string>; // code boutique -> shop_id (géré par le superadmin)
+  access: Record<string, ShopAccess>; // shop_id -> accès
 }
 
 const SHOP_A = 'shop_demo_dakar';
@@ -132,6 +141,10 @@ export const db: Database = {
     { id: uid('set'), shop_id: SHOP_B, shop_name: 'Boutique Thiès Centre', address: 'Avenue Général de Gaulle, Thiès', phone: '33 951 00 00', receipt_footer: 'Merci de votre visite !', admin_pin: '1234' },
   ],
   shopCodes: { SANDAGA: SHOP_A, THIES: SHOP_B },
+  access: {
+    [SHOP_A]: { activation_code: 'DEMO2345', events: [] },
+    [SHOP_B]: { events: [] },
+  },
 };
 
 export const PLATFORM_CONFIG = {

@@ -17,4 +17,6 @@ export interface Owner {
 export interface AuthSession {
   shop: Shop;
   owner: Owner;
+  /** Boutique activée : la connexion demande le code secret. */
+  activated?: boolean;
 }

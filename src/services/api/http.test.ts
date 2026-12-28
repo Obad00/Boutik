@@ -5,7 +5,9 @@ const fetchMock = vi.fn(async () => new Response('[]', { status: 200 }))
 beforeEach(() => {
   vi.resetModules()
   vi.stubGlobal('fetch', fetchMock)
-  vi.stubGlobal('sessionStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} })
+  for (const kind of ['localStorage', 'sessionStorage']) {
+    vi.stubGlobal(kind, { getItem: () => null, setItem: () => {}, removeItem: () => {} })
+  }
 })
 
 afterEach(() => {

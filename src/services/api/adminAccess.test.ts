@@ -133,11 +133,12 @@ describe('PIN', () => {
 describe('connexion et déconnexion', () => {
   it("garde le jeton d'appareil après la déconnexion et ferme la session sur le serveur", async () => {
     const { authService } = await load()
-    answers = [[200, { token: 't1', device_token: 'appareil', shop: { id: 's' }, owner: {} }]]
+    answers = [[200, { token: 't1', device_tokens: { code: 'appareil' }, shop: { id: 's' }, owner: {} }]]
     await authService.loginWithShopCode('SANDAGA')
     authService.logout()
     await settle()
     expect(calls.at(-1)).toMatchObject({ url: '/auth/logout', headers: { Authorization: 'Bearer t1' } })
+    expect(localStorage.getItem('boutik_token')).toBeNull()
     expect(sessionStorage.getItem('boutik_token')).toBeNull()
 
     await authService.loginWithShopCode('SANDAGA')

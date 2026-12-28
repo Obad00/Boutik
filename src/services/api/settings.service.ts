@@ -12,7 +12,7 @@ class ApiSettingsService implements ISettingsService {
     const { device_token, ...settings } = await apiFetch<ShopSettings & { device_token?: string }>('/settings', {
       method: 'PUT',
       body: input,
-      device: 'pin',
+      device: ['pin'],
     });
     saveDeviceToken('pin', device_token);
     return settings;
