@@ -40,7 +40,7 @@ export function AdminPinForm({ message, onLeave }: { message: string; onLeave?: 
         void submit(pin);
       }}
       className="w-full max-w-xs flex flex-col items-center text-center gap-4">
-      <div className="w-14 h-14 rounded-3xl bg-[var(--color-primary)] text-white flex items-center justify-center">
+      <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-primary)] flex items-center justify-center">
         <Lock size={22} />
       </div>
       <div>

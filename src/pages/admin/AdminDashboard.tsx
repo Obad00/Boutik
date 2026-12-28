@@ -61,12 +61,12 @@ export function AdminDashboard() {
                 key={s.path}
                 to={s.path}
                 className={({ isActive }) =>
-                  `tap-scale shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold ${
-                    isActive ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-ink-soft)]'
+                  `tap-scale shrink-0 flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl border text-sm font-semibold ${
+                    isActive ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-ink-soft)]'
                   }`
                 }
               >
-                <s.icon size={15} />
+                <s.icon size={16} />
                 {s.label}
               </NavLink>
             ))}

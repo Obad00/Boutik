@@ -11,17 +11,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-light)] shadow-lg shadow-[var(--color-primary)]/20',
+  primary: 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-light)]',
   secondary: 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:brightness-95',
   ghost: 'bg-transparent text-[var(--color-ink-soft)] hover:bg-black/5',
-  danger: 'bg-[var(--color-cash-out)] text-white hover:brightness-95 shadow-lg shadow-[var(--color-cash-out)]/20',
-  success: 'bg-[var(--color-cash-in)] text-white hover:brightness-95 shadow-lg shadow-[var(--color-cash-in)]/20',
+  danger: 'bg-[var(--color-cash-out)] text-white hover:brightness-95',
+  success: 'bg-[var(--color-cash-in)] text-white hover:brightness-95',
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'px-3.5 py-2 text-sm rounded-xl gap-1.5',
-  md: 'px-5 py-3 text-[15px] rounded-2xl gap-2',
-  lg: 'px-6 py-4 text-base rounded-2xl gap-2.5',
+  sm: 'min-h-11 px-3.5 py-2 text-sm rounded-xl gap-1.5',
+  md: 'min-h-12 px-5 py-3 text-[15px] rounded-xl gap-2',
+  lg: 'min-h-14 px-6 py-4 text-base rounded-xl gap-2.5',
 };
 
 export function Button({

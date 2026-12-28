@@ -5,6 +5,7 @@ import { useShop } from '../../hooks/useShop';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { BluetoothStatus } from './BluetoothStatus';
+import { Logo } from '../brand/Logo';
 import { APP_NAME } from '../../lib/constants';
 
 const ICONS = { ShoppingCart, Package, Wallet, HandCoins, History };
@@ -24,19 +25,16 @@ export function Sidebar() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-[var(--color-primary)] text-white h-screen sticky top-0 px-4 py-6">
-      <div className="flex items-center gap-2.5 px-2 mb-4">
-        <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-          <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-[18px] h-[18px]" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-display font-bold leading-tight truncate">{shop?.name ?? APP_NAME}</p>
-          <p className="text-xs text-white/50 truncate">{shop?.address}</p>
-        </div>
+    <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-[var(--color-surface)] border-r border-[var(--color-border)] h-screen sticky top-0 z-40 px-4 py-6">
+      <Logo className="h-7 mx-2 self-start" />
+
+      <div className="px-2 mt-6 mb-3 min-w-0">
+        <p className="font-display font-semibold leading-tight truncate">{shop?.name ?? APP_NAME}</p>
+        <p className="text-xs text-[var(--color-ink-soft)] mt-0.5 truncate">{shop?.address}</p>
       </div>
 
-      <div className="px-2 mb-6">
-        <BluetoothStatus variant="dark" />
+      <div className="-ml-1 mb-4">
+        <BluetoothStatus />
       </div>
 
       <nav className="flex-1 flex flex-col gap-1">
@@ -48,8 +46,10 @@ export function Sidebar() {
               to={item.path}
               end={item.path === '/'}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-3 rounded-2xl font-medium text-sm tap-scale ${
-                  isActive ? 'bg-white text-[var(--color-primary)]' : 'text-white/70 hover:bg-white/10'
+                `flex items-center gap-3 px-3 min-h-11 rounded-xl text-sm tap-scale ${
+                  isActive
+                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] font-semibold'
+                    : 'text-[var(--color-ink-soft)] font-medium hover:bg-black/[0.04]'
                 }`
               }
             >
@@ -60,12 +60,14 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="flex flex-col gap-1 pt-4 border-t border-white/10">
+      <div className="flex flex-col gap-1 pt-4 border-t border-[var(--color-border)]">
         <NavLink
           to="/admin"
           className={({ isActive }) =>
-            `flex items-center gap-3 px-3.5 py-3 rounded-2xl font-medium text-sm tap-scale ${
-              isActive ? 'bg-white text-[var(--color-primary)]' : 'text-white/70 hover:bg-white/10'
+            `flex items-center gap-3 px-3 min-h-11 rounded-xl text-sm tap-scale ${
+              isActive
+                ? 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] font-semibold'
+                : 'text-[var(--color-ink-soft)] font-medium hover:bg-black/[0.04]'
             }`
           }
         >
@@ -74,7 +76,7 @@ export function Sidebar() {
         </NavLink>
         <button
           onClick={() => setConfirmOpen(true)}
-          className="flex items-center gap-3 px-3.5 py-3 rounded-2xl font-medium text-sm text-white/70 hover:bg-white/10 tap-scale"
+          className="flex items-center gap-3 px-3 min-h-11 rounded-xl font-medium text-sm text-[var(--color-ink-soft)] hover:bg-black/[0.04] tap-scale"
         >
           <LogOut size={19} strokeWidth={2.2} />
           Déconnexion

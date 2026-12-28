@@ -23,28 +23,28 @@ export function BluetoothStatus({ variant = 'light', compact = false }: { varian
   return (
     <button
       onClick={handleClick}
-      className={`tap-scale flex items-center gap-2 rounded-xl font-semibold ${compact ? 'p-2.5 text-xs' : 'px-3 py-2 text-xs'} ${
+      className={`tap-scale flex items-center gap-2 min-h-11 rounded-xl font-semibold ${compact ? 'min-w-11 justify-center text-xs' : 'px-3 text-xs'} ${
         isConnected
           ? 'bg-[var(--color-cash-in-soft)] text-[var(--color-cash-in)]'
           : dark
-            ? 'bg-white/10 text-white/60'
-            : 'bg-black/[0.04] text-[var(--color-ink-faint)]'
+            ? 'bg-white/10 text-white/80'
+            : 'text-[var(--color-ink-soft)] hover:bg-black/5'
       }`}
+      aria-label={isConnected ? 'Imprimante connectée' : 'Connecter une imprimante Bluetooth'}
       title={isConnected ? `Imprimante connectée — ${deviceName}` : 'Connecter une imprimante Bluetooth'}
     >
       {isConnecting ? (
-        <Loader2 size={14} className="animate-spin" />
+        <Loader2 size={compact ? 18 : 16} className="animate-spin" />
       ) : isConnected ? (
-        <BluetoothConnected size={14} />
+        <BluetoothConnected size={compact ? 18 : 16} />
       ) : (
-        <Bluetooth size={14} />
+        <Bluetooth size={compact ? 18 : 16} />
       )}
       {!compact && (
         <span className="truncate max-w-[7rem]">
           {isConnecting ? 'Connexion…' : isConnected ? deviceName ?? 'Imprimante' : 'Imprimante'}
         </span>
       )}
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isConnected ? 'bg-[var(--color-cash-in)]' : 'bg-[var(--color-ink-faint)]/50'}`} />
     </button>
   );
 }

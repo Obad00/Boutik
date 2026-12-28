@@ -65,7 +65,7 @@ export function DigitPad({ label, length, value, onChange, onComplete, disabled 
               disabled={disabled}
               onClick={() => press(key)}
               aria-label={key === 'delete' ? 'Effacer' : key}
-              className="tap-scale h-16 rounded-2xl bg-black/[0.05] text-[var(--color-ink)] text-2xl font-semibold tabular-nums flex items-center justify-center select-none touch-manipulation disabled:opacity-40"
+              className="tap-scale h-16 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-border)] active:bg-[var(--color-accent-soft)] text-[var(--color-ink)] text-2xl font-semibold tabular-nums flex items-center justify-center select-none touch-manipulation disabled:opacity-40"
             >
               {key === 'delete' ? <Delete size={24} /> : key}
             </button>

@@ -13,7 +13,7 @@ const items = [
 
 export function BottomNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-border)] safe-bottom lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-surface)] border-t border-[var(--color-border)] safe-bottom lg:hidden">
       <div className="flex items-stretch justify-around">
         {items.map((item) => {
           const Icon = ICONS[item.icon];
@@ -23,13 +23,15 @@ export function BottomNav() {
               to={item.path}
               end={item.path === '/'}
               className={({ isActive }) =>
-                `flex-1 flex flex-col items-center gap-1 py-2.5 tap-scale ${
-                  isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-faint)]'
+                `relative flex-1 min-h-15 flex flex-col items-center justify-center gap-1 tap-scale ${
+                  isActive
+                    ? 'text-[var(--color-primary)] font-semibold before:absolute before:top-0 before:inset-x-3 before:h-[3px] before:rounded-b before:bg-[var(--color-primary)]'
+                    : 'text-[var(--color-ink-soft)] font-medium'
                 }`
               }
             >
               <Icon size={22} strokeWidth={2.2} />
-              <span className="text-[11px] font-medium">{item.label}</span>
+              <span className="text-xs">{item.label}</span>
             </NavLink>
           );
         })}

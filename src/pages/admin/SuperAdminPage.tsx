@@ -23,6 +23,8 @@ import { ShopSecurityModal } from '../../components/admin/ShopSecurityModal';
 import { PlatformStatsPanel } from '../../components/admin/PlatformStatsPanel';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Badge } from '../../components/ui/Badge';
+import { BrandScreen } from '../../components/brand/BrandScreen';
+import { Logo } from '../../components/brand/Logo';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { superadminAuthService } from '../../services/client';
@@ -96,9 +98,9 @@ export function SuperAdminPage() {
 
   if (!unlocked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--color-primary)] px-6">
-        <div className="w-full max-w-xs flex flex-col items-center text-center gap-4 bg-white rounded-[var(--radius-card-lg)] p-7 shadow-2xl">
-          <div className="w-14 h-14 rounded-3xl bg-[var(--color-primary)] text-white flex items-center justify-center">
+      <BrandScreen header={<Logo variant="on-green" className="h-8" />}>
+        <div className="flex flex-col items-center text-center gap-4 bg-[var(--color-surface)] rounded-[var(--radius-card-lg)] border border-[var(--color-border)] p-5">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-primary)] flex items-center justify-center">
             <ShieldCheck size={22} />
           </div>
           <div>
@@ -129,11 +131,11 @@ export function SuperAdminPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="tap-scale text-[var(--color-ink-faint)]"
+                className="tap-scale w-11 h-11 flex items-center justify-center text-[var(--color-ink-soft)]"
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             }
           />
@@ -141,11 +143,11 @@ export function SuperAdminPage() {
           <Button fullWidth onClick={handleUnlock} disabled={!email || !password}>
             Déverrouiller
           </Button>
-          <Link to="/login" className="text-xs text-[var(--color-ink-faint)] flex items-center gap-1 mt-1">
-            <ArrowLeft size={12} /> Retour à la connexion boutique
+          <Link to="/login" className="text-sm font-medium text-[var(--color-primary)] flex items-center gap-1.5 min-h-11">
+            <ArrowLeft size={14} /> Retour à la connexion boutique
           </Link>
         </div>
-      </div>
+      </BrandScreen>
     );
   }
 

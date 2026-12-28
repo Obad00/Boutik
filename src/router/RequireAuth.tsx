@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useShop } from '../hooks/useShop';
 import { useAuthStore } from '../store/authStore';
+import { LogoMark } from '../components/brand/Logo';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useShop();
@@ -15,9 +16,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (isInitializing) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--color-canvas)]">
-        <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary)] flex items-center justify-center animate-pulse">
-          <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-6 h-6" />
-        </div>
+        <LogoMark className="w-14 h-14 animate-pulse" />
       </div>
     );
   }

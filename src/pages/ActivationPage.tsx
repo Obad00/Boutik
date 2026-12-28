@@ -3,13 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, TriangleAlert } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { BrandScreen } from '../components/brand/BrandScreen';
+import { Logo } from '../components/brand/Logo';
 import { CodeSteps, type CodeStep } from '../components/security/CodeSteps';
 import { IosInstallHint } from '../components/security/IosInstallHint';
 import { authService } from '../services/client';
 import { ServiceError, errorMessage } from '../services/errors';
 import { useAuthStore } from '../store/authStore';
 import { checkPin, checkSecret } from '../lib/secretRules';
-import { APP_NAME } from '../lib/constants';
 
 const STEPS: CodeStep[] = [
   { name: 'secret', title: 'Choisis ton code secret', hint: '6 chiffres, pour entrer dans la boutique', length: 6, check: checkSecret },
@@ -75,109 +76,109 @@ export function ActivationPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-primary)] px-6 py-6">
-      <div className="w-full max-w-sm">
-        <h1 className="font-display font-extrabold text-2xl text-white text-center mb-5">
-          {step === 'codes' || step === 'done' ? APP_NAME : shopName}
+    <BrandScreen
+      header={
+        <h1 className="font-display font-bold text-2xl min-h-8">
+          {step === 'codes' || step === 'done' ? <Logo variant="on-green" className="h-8" /> : shopName}
         </h1>
-
-        <div className="bg-white rounded-[var(--radius-card-lg)] p-6 shadow-2xl">
-          {step === 'codes' && (
-            <form onSubmit={checkCodes} className="flex flex-col gap-4">
-              <div>
-                <p className="font-display font-bold text-lg">Activer ma boutique</p>
-                <p className="text-sm text-[var(--color-ink-soft)]">Les deux codes sont dans le message reçu.</p>
-              </div>
-              <IosInstallHint />
-              <Input
-                id="activation-shop"
-                label="Code boutique"
-                placeholder="Ex: SANDAGA"
-                value={shopCode}
-                onChange={(e) => setShopCode(e.target.value)}
-                autoCapitalize="characters"
-                autoComplete="off"
-              />
-              <Input
-                id="activation-code"
-                label="Code d'activation"
-                placeholder="Ex: K7PM-4RTX"
-                value={activationCode}
-                onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                className="tracking-widest"
-              />
-              {error && (
-                <p role="alert" className="text-sm text-[var(--color-cash-out)]">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" size="lg" fullWidth disabled={busy || !shopCode.trim() || !activationCode.trim()} icon={<ArrowRight size={18} />}>
-                {busy ? 'Vérification…' : 'Continuer'}
-              </Button>
-            </form>
-          )}
-
-          {step === 'choose' && (
-            <CodeSteps
-              steps={STEPS}
-              onDone={({ secret, pin }) => {
-                setChosen({ secret, pin });
-                setError(null);
-                setStep('confirm');
-              }}
-            />
-          )}
-
-          {step === 'confirm' && (
-            <div className="flex flex-col gap-4">
-              <p className="font-display font-bold text-lg">Tout est prêt</p>
-              <div className="flex gap-3 bg-[var(--color-warning-soft)] rounded-2xl p-4">
-                <TriangleAlert size={22} className="shrink-0" aria-hidden="true" />
-                <div className="text-sm">
-                  <p className="font-bold">Les autres téléphones devront se reconnecter.</p>
-                  <p className="mt-1">Si quelqu'un est en train de vendre, attends la fin de sa vente.</p>
-                </div>
-              </div>
-              <p className="text-sm text-[var(--color-ink-soft)]">Retiens bien ton code secret et ton code PIN. Personne ne peut te les redonner.</p>
-              {error && (
-                <p role="alert" className="text-sm text-[var(--color-cash-out)]">
-                  {error}
-                </p>
-              )}
-              <Button size="lg" fullWidth onClick={confirm} disabled={busy}>
-                {busy ? 'Activation…' : 'Activer la boutique'}
-              </Button>
-              <Button variant="ghost" fullWidth onClick={() => setStep('choose')} disabled={busy}>
-                Changer mes codes
-              </Button>
-            </div>
-          )}
-
-          {step === 'done' && (
-            <div className="flex flex-col items-center text-center gap-4">
-              <CheckCircle2 size={44} className="text-[var(--color-cash-in)]" aria-hidden="true" />
-              <div>
-                <p className="font-display font-bold text-lg">Ta boutique est activée</p>
-                <p className="text-sm text-[var(--color-ink-soft)] mt-1">
-                  Ce téléphone reste connecté. Sur un autre téléphone, il faut le code boutique et le code secret.
-                </p>
-              </div>
-              <Button size="lg" fullWidth onClick={() => navigate('/')}>
-                Commencer à vendre
-              </Button>
-            </div>
-          )}
-        </div>
-
+      }
+    >
+      <div className="bg-[var(--color-surface)] rounded-[var(--radius-card-lg)] border border-[var(--color-border)] p-5">
         {step === 'codes' && (
-          <Link to="/login" className="block text-center text-sm font-semibold text-white mt-3 py-3">
-            Retour à la connexion
-          </Link>
+          <form onSubmit={checkCodes} className="flex flex-col gap-4">
+            <div>
+              <p className="font-display font-bold text-lg">Activer ma boutique</p>
+              <p className="text-sm text-[var(--color-ink-soft)]">Les deux codes sont dans le message reçu.</p>
+            </div>
+            <IosInstallHint />
+            <Input
+              id="activation-shop"
+              label="Code boutique"
+              placeholder="Ex: SANDAGA"
+              value={shopCode}
+              onChange={(e) => setShopCode(e.target.value)}
+              autoCapitalize="characters"
+              autoComplete="off"
+            />
+            <Input
+              id="activation-code"
+              label="Code d'activation"
+              placeholder="Ex: K7PM-4RTX"
+              value={activationCode}
+              onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              className="tracking-widest"
+            />
+            {error && (
+              <p role="alert" className="text-sm text-[var(--color-cash-out)]">
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" fullWidth disabled={busy || !shopCode.trim() || !activationCode.trim()} icon={<ArrowRight size={18} />}>
+              {busy ? 'Vérification…' : 'Continuer'}
+            </Button>
+          </form>
+        )}
+
+        {step === 'choose' && (
+          <CodeSteps
+            steps={STEPS}
+            onDone={({ secret, pin }) => {
+              setChosen({ secret, pin });
+              setError(null);
+              setStep('confirm');
+            }}
+          />
+        )}
+
+        {step === 'confirm' && (
+          <div className="flex flex-col gap-4">
+            <p className="font-display font-bold text-lg">Tout est prêt</p>
+            <div className="flex gap-3 bg-[var(--color-warning-soft)] rounded-2xl p-4">
+              <TriangleAlert size={22} className="shrink-0 text-[var(--color-warning)]" aria-hidden="true" />
+              <div className="text-sm">
+                <p className="font-bold">Les autres téléphones devront se reconnecter.</p>
+                <p className="mt-1">Si quelqu'un est en train de vendre, attends la fin de sa vente.</p>
+              </div>
+            </div>
+            <p className="text-sm text-[var(--color-ink-soft)]">Retiens bien ton code secret et ton code PIN. Personne ne peut te les redonner.</p>
+            {error && (
+              <p role="alert" className="text-sm text-[var(--color-cash-out)]">
+                {error}
+              </p>
+            )}
+            <Button size="lg" fullWidth onClick={confirm} disabled={busy}>
+              {busy ? 'Activation…' : 'Activer la boutique'}
+            </Button>
+            <Button variant="ghost" fullWidth onClick={() => setStep('choose')} disabled={busy}>
+              Changer mes codes
+            </Button>
+          </div>
+        )}
+
+        {step === 'done' && (
+          <div className="flex flex-col items-center text-center gap-4">
+            <CheckCircle2 size={44} className="text-[var(--color-cash-in)]" aria-hidden="true" />
+            <div>
+              <p className="font-display font-bold text-lg">Ta boutique est activée</p>
+              <p className="text-sm text-[var(--color-ink-soft)] mt-1">
+                Ce téléphone reste connecté. Sur un autre téléphone, il faut le code boutique et le code secret.
+              </p>
+            </div>
+            <Button size="lg" fullWidth onClick={() => navigate('/')}>
+              Commencer à vendre
+            </Button>
+          </div>
         )}
       </div>
-    </div>
+
+      {step === 'codes' && (
+        <Link to="/login" className="block text-center text-sm font-semibold text-[var(--color-primary)] mt-2 py-3">
+          Retour à la connexion
+        </Link>
+      )}
+    </BrandScreen>
   );
 }

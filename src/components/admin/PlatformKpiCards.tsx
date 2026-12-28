@@ -18,32 +18,32 @@ export function PlatformKpiCards({ overview, neverSoldCount, inactive14dCount }:
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <Card
             raised
-            className="md:col-span-2 bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-light)] text-white"
+            className="md:col-span-2 bg-[var(--color-primary)]! border-transparent text-white"
           >
-            <p className="text-white/60 text-sm font-medium mb-1">Chiffre d'affaires plateforme</p>
+            <p className="text-white/90 text-sm font-medium mb-1">Chiffre d'affaires plateforme</p>
             <p className="font-display font-extrabold text-4xl font-mono-num mb-1">
-              {formatFCFACompact(overview.revenue_total)} <span className="text-lg font-semibold opacity-60">FCFA</span>
+              {formatFCFACompact(overview.revenue_total)} <span className="text-lg font-semibold opacity-85">FCFA</span>
             </p>
-            <p className="text-white/60 text-xs mb-4">
+            <p className="text-white/90 text-xs mb-4">
               {overview.sales_count.toLocaleString('fr-FR')} vente{overview.sales_count > 1 ? 's' : ''} · panier moyen{' '}
               {formatFCFACompact(overview.average_basket)} FCFA
             </p>
             <div className="flex gap-3">
               <div className="flex-1 bg-white/10 rounded-2xl p-3.5 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[var(--color-cash-in)]/25 flex items-center justify-center shrink-0">
-                  <ArrowUpRight size={16} className="text-[#5CE0A0]" />
+                <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                  <ArrowUpRight size={16} className="text-white" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-white/50">Comptant</p>
+                  <p className="text-xs text-white/85">Comptant</p>
                   <p className="font-mono-num font-semibold text-sm truncate">{formatFCFACompact(overview.revenue_cash)}</p>
                 </div>
               </div>
               <div className="flex-1 bg-white/10 rounded-2xl p-3.5 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[var(--color-credit)]/25 flex items-center justify-center shrink-0">
-                  <ArrowDownRight size={16} className="text-[#C4A8FF]" />
+                <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                  <ArrowDownRight size={16} className="text-white" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-white/50">Crédit</p>
+                  <p className="text-xs text-white/85">Crédit</p>
                   <p className="font-mono-num font-semibold text-sm truncate">{formatFCFACompact(overview.revenue_credit)}</p>
                 </div>
               </div>
@@ -65,7 +65,7 @@ export function PlatformKpiCards({ overview, neverSoldCount, inactive14dCount }:
             hint="toutes boutiques"
           />
 
-          <div className="col-span-full bg-gradient-to-r from-[var(--color-cash-in-soft)] to-transparent border border-[var(--color-border)] rounded-[var(--radius-card)] px-5 py-3.5 flex items-center justify-between gap-4">
+          <div className="col-span-full bg-[var(--color-cash-in-soft)] border border-[var(--color-border)] rounded-[var(--radius-card)] px-5 py-3.5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-[var(--color-cash-in-soft)] text-[var(--color-cash-in)] flex items-center justify-center shrink-0">
                 <Store size={16} />

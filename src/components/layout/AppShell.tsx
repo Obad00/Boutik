@@ -7,6 +7,7 @@ import { useShop } from '../../hooks/useShop';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { BluetoothStatus } from './BluetoothStatus';
+import { LogoMark } from '../brand/Logo';
 import { APP_NAME } from '../../lib/constants';
 
 export function AppShell() {
@@ -19,27 +20,30 @@ export function AppShell() {
     <div className="min-h-screen flex bg-[var(--color-canvas)]">
       <Sidebar />
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-3 bg-[var(--color-canvas)]/90 backdrop-blur-md">
+        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between pl-4 pr-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
-              <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-4 h-4" />
-            </div>
+            <LogoMark className="w-9 h-9" />
             <p className="font-display font-bold truncate">{shop?.name ?? APP_NAME}</p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <BluetoothStatus compact />
             <NavLink
               to="/admin"
-              className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 text-[var(--color-ink-soft)] tap-scale"
+              aria-label="Admin"
+              className={({ isActive }) =>
+                `w-11 h-11 flex items-center justify-center rounded-xl tap-scale ${
+                  isActive ? 'bg-[var(--color-accent-soft)] text-[var(--color-primary)]' : 'text-[var(--color-ink-soft)] hover:bg-black/5'
+                }`
+              }
             >
-              <Settings size={18} />
+              <Settings size={20} />
             </NavLink>
             <button
               onClick={() => setConfirmOpen(true)}
-              className="w-9 h-9 flex items-center justify-center rounded-xl bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] tap-scale"
+              className="w-11 h-11 flex items-center justify-center rounded-xl text-[var(--color-ink-soft)] hover:bg-black/5 tap-scale"
               aria-label="Déconnexion"
             >
-              <LogOut size={16} />
+              <LogOut size={20} />
             </button>
           </div>
         </header>

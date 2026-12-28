@@ -27,7 +27,7 @@ export function ConfirmDialog({
       <div className="flex flex-col gap-5">
         <p className="text-sm text-[var(--color-ink-soft)]">{message}</p>
         <div className="flex gap-3">
-          <Button variant="ghost" fullWidth onClick={onCancel} className="bg-black/[0.04]">
+          <Button variant="ghost" fullWidth onClick={onCancel} className="border border-[var(--color-border-strong)]">
             {cancelLabel}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} fullWidth onClick={onConfirm}>

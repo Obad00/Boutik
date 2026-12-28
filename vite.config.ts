@@ -25,7 +25,6 @@ export default defineConfig(({ command, mode, isPreview }) => {
       brandHtml,
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icons/boutik-icon-512.svg', 'icons/boutik-icon-maskable-512.svg', 'icons/boutik-icon-monochrome.svg'],
         // Même adresse et mêmes start_url/scope qu'avant : les apps déjà installées restent reconnues.
         manifestFilename: 'manifest.json',
         manifest: {
@@ -36,17 +35,19 @@ export default defineConfig(({ command, mode, isPreview }) => {
           scope: '/',
           display: 'standalone',
           orientation: 'any',
-          background_color: '#F2F4F8',
-          theme_color: '#1B2A4A',
+          background_color: '#F5F7F6',
+          theme_color: '#0E5A3C',
           lang: 'fr',
           icons: [
-            { src: '/icons/boutik-icon-512.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-            { src: '/icons/boutik-icon-maskable-512.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
-            { src: '/icons/boutik-icon-monochrome.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'monochrome' },
+            { src: '/icons/etal-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/icons/etal-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/icons/etal-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+            { src: '/icons/etal-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/icons/etal-monochrome.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'monochrome' },
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+          globPatterns: ['**/*.{js,css,html,png,svg,ico}', '**/inter-latin-wght-*.woff2'],
           navigateFallback: '/index.html',
         },
         devOptions: {

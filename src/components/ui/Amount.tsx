@@ -13,7 +13,7 @@ export function Amount({ value, tone = 'ink', size = 'lg' }: { value: number; to
   const sizeClass = size === 'xl' ? 'text-4xl' : size === 'lg' ? 'text-2xl' : 'text-lg';
   return (
     <span className={`font-display font-bold font-mono-num ${sizeClass} ${toneClasses[tone]}`}>
-      {formatFCFACompact(value)} <span className="text-[0.5em] font-semibold align-middle opacity-60">FCFA</span>
+      {formatFCFACompact(value)} <span className="text-[0.5em] font-semibold align-middle opacity-80">FCFA</span>
     </span>
   );
 }
