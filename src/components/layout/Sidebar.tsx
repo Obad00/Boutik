@@ -20,6 +20,7 @@ const items = [
 export function Sidebar() {
   const { shop } = useShop();
   const logout = useAuthStore((s) => s.logout);
+  const activated = useAuthStore((s) => s.session?.activated);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
@@ -83,7 +84,11 @@ export function Sidebar() {
       <ConfirmDialog
         open={confirmOpen}
         title="Déconnexion"
-        message="Voulez-vous vraiment vous déconnecter ? Vous devrez ressaisir le code boutique pour vous reconnecter."
+        message={
+          activated
+            ? 'Pour revenir, il faudra le code boutique et le code secret.'
+            : 'Voulez-vous vraiment vous déconnecter ? Vous devrez ressaisir le code boutique pour vous reconnecter.'
+        }
         confirmLabel="Se déconnecter"
         danger
         onConfirm={logout}

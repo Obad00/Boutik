@@ -1,7 +1,7 @@
 // Marque ce téléphone comme connu du serveur : il garde son propre quota d'essais, qu'un
 // inconnu ne peut pas épuiser. N'ouvre aucun accès, donc conservé après la déconnexion.
 
-export type DeviceKind = 'code' | 'pin' | 'superadmin';
+export type DeviceKind = 'code' | 'secret' | 'pin' | 'superadmin';
 
 const key = (kind: DeviceKind) => `etal_device_${kind}`;
 

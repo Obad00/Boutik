@@ -9,9 +9,12 @@ const withoutPin = (settings: ShopSettings): ShopSettings => ({ ...settings, adm
 
 export function ShopSettingsForm({
   settings,
+  withPin,
   onSubmit,
 }: {
   settings: ShopSettings;
+  /** Boutique activée : le PIN se change dans l'onglet Sécurité. */
+  withPin: boolean;
   onSubmit: (input: Partial<ShopSettings>) => Promise<void>;
 }) {
   const [form, setForm] = useState(() => withoutPin(settings));
@@ -45,15 +48,17 @@ export function ShopSettingsForm({
         value={form.receipt_footer ?? ''}
         onChange={(e) => setForm({ ...form, receipt_footer: e.target.value })}
       />
-      <Input
-        label="Nouveau code PIN admin (laisser vide pour le garder)"
-        inputMode="numeric"
-        autoComplete="off"
-        value={form.admin_pin}
-        onChange={(e) => setForm({ ...form, admin_pin: e.target.value })}
-        maxLength={6}
-      />
-      {form.admin_pin && (
+      {withPin && (
+        <Input
+          label="Nouveau code PIN admin (laisser vide pour le garder)"
+          inputMode="numeric"
+          autoComplete="off"
+          value={form.admin_pin}
+          onChange={(e) => setForm({ ...form, admin_pin: e.target.value })}
+          maxLength={6}
+        />
+      )}
+      {withPin && form.admin_pin && (
         <Input
           label="Ancien code PIN"
           type="password"

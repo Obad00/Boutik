@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Package, Tags, Users, Settings as SettingsIcon } from 'lucide-react';
+import { Package, Tags, Users, Settings as SettingsIcon, ShieldCheck, Smartphone } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useAdminAccessStore } from '../../store/adminAccessStore';
@@ -13,6 +13,8 @@ const sections = [
   { path: '/admin/categories', label: 'Catégories', icon: Tags },
   { path: '/admin/clients', label: 'Clients', icon: Users },
   { path: '/admin/parametres', label: 'Paramètres', icon: SettingsIcon },
+  { path: '/admin/securite', label: 'Sécurité', icon: ShieldCheck },
+  { path: '/admin/telephones', label: 'Téléphones', icon: Smartphone },
 ];
 
 export function AdminDashboard() {
@@ -53,7 +55,7 @@ export function AdminDashboard() {
         <div className="px-4 md:px-6 pt-4 md:pt-6 pb-4 max-w-4xl mx-auto flex flex-col gap-4">
           <h1 className="font-display font-bold text-xl">Administration</h1>
 
-          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex flex-wrap gap-2">
             {sections.map((s) => (
               <NavLink
                 key={s.path}

@@ -8,3 +8,4 @@ export * from './cash-movement.types';
 export * from './credit-payment.types';
 export * from './settings.types';
 export * from './platform-stats.types';
+export * from './security.types';

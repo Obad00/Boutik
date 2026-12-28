@@ -33,9 +33,19 @@ sans passer par le superadmin :
 - Code **SANDAGA** → Boutique Sandaga (Dakar) — catalogue complet, clients à crédit, etc.
 - Code **THIES** → Boutique Thiès Centre — catalogue réduit, données distinctes
 
-Le code PIN admin (gestion produits/catégories/clients/paramètres, différent du PIN
-superadmin) est **1234** par défaut pour chaque boutique — modifiable dans
-Admin → Paramètres, une fois connecté à la boutique.
+Le code PIN admin (gestion produits/catégories/clients/paramètres) des boutiques de démo est **1234**.
+
+## Activation d'une boutique
+
+Avec le code d'activation donné par le superadmin, le patron ouvre `/activer` et choisit un code secret de
+6 chiffres (pour entrer) et un PIN de 4 chiffres (espace admin). Ensuite :
+
+- le téléphone reste connecté quand l'app est fermée (`localStorage`, voir `src/services/phoneStorage.ts`) ;
+- un nouveau téléphone demande le code boutique et le code secret ;
+- Admin → Sécurité change le secret ou le PIN, Admin → Téléphones déconnecte un téléphone ou tous les autres.
+
+Avec la couche mock, le code d'activation de SANDAGA est `DEMO2345`. Sur iPhone, installer d'abord l'app sur
+l'écran d'accueil : Safari peut effacer la session d'un site après 7 jours sans visite.
 
 ## Build de production
 

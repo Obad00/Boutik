@@ -15,9 +15,11 @@ import {
   List,
   Eye,
   EyeOff,
+  KeyRound,
 } from 'lucide-react';
 import { useShopsStore } from '../../store/shopsStore';
 import { CreateShopForm } from '../../components/admin/CreateShopForm';
+import { ShopSecurityModal } from '../../components/admin/ShopSecurityModal';
 import { PlatformStatsPanel } from '../../components/admin/PlatformStatsPanel';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Badge } from '../../components/ui/Badge';
@@ -26,6 +28,7 @@ import { Button } from '../../components/ui/Button';
 import { superadminAuthService } from '../../services/client';
 import { errorMessage } from '../../services/errors';
 import { APP_NAME } from '../../lib/constants';
+import type { ActivationCode } from '../../services/interfaces';
 import type { Shop } from '../../types';
 
 const UNLOCK_KEY = 'boutik_superadmin_unlocked';
@@ -54,8 +57,8 @@ export function SuperAdminPage() {
   const [deactivateTarget, setDeactivateTarget] = useState<Shop | null>(null);
   const [reactivateTarget, setReactivateTarget] = useState<Shop | null>(null);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const [justCreated, setJustCreated] = useState<{ name: string; code: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [security, setSecurity] = useState<{ shop: Shop & { code: string }; initialCode?: ActivationCode } | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
   const visibleShops = shops.filter((s) => (shopFilter === 'active' ? s.is_active : !s.is_active));
 
@@ -87,8 +90,8 @@ export function SuperAdminPage() {
 
   function handleCopy(code: string) {
     navigator.clipboard?.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setCopied(code);
+    setTimeout(() => setCopied(null), 1500);
   }
 
   if (!unlocked) {
@@ -194,23 +197,6 @@ export function SuperAdminPage() {
 
         {tab === 'stats' && <PlatformStatsPanel />}
 
-        {tab === 'shops' && justCreated && (
-          <div className="bg-[var(--color-cash-in-soft)] rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
-              <p className="font-semibold text-sm text-[var(--color-ink)]">
-                « {justCreated.name} » créée — code d'accès :
-              </p>
-              <p className="font-mono-num font-bold text-lg text-[var(--color-cash-in)]">{justCreated.code}</p>
-            </div>
-            <button
-              onClick={() => handleCopy(justCreated.code)}
-              className="tap-scale w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0"
-            >
-              {copied ? <Check size={16} className="text-[var(--color-cash-in)]" /> : <Copy size={16} />}
-            </button>
-          </div>
-        )}
-
         {tab === 'shops' && (
           <>
             <div className="flex bg-black/[0.04] rounded-full p-1 text-xs font-semibold self-start">
@@ -253,6 +239,7 @@ export function SuperAdminPage() {
                         <div className="flex items-center gap-1.5">
                           <p className="font-semibold text-sm truncate">{s.name}</p>
                           {!s.is_active && <Badge tone="neutral">Désactivée</Badge>}
+                          <Badge tone={s.activated_at ? 'success' : 'warning'}>{s.activated_at ? 'Activée' : 'À activer'}</Badge>
                         </div>
                         <p className="text-xs text-[var(--color-ink-faint)] truncate">{s.address} · {s.phone}</p>
                       </div>
@@ -260,11 +247,17 @@ export function SuperAdminPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 bg-black/[0.04] rounded-full px-3 py-1.5 shrink-0">
                         <span className="font-mono-num font-semibold text-xs">{s.code}</span>
-                        <button onClick={() => handleCopy(s.code)} className="tap-scale text-[var(--color-ink-faint)]">
-                          <Copy size={12} />
+                        <button onClick={() => handleCopy(s.code)} className="tap-scale text-[var(--color-ink-faint)]" aria-label="Copier le code boutique">
+                          {copied === s.code ? <Check size={12} className="text-[var(--color-cash-in)]" /> : <Copy size={12} />}
                         </button>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => setSecurity({ shop: s })}
+                          className="tap-scale h-8 px-3 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center gap-1.5 text-xs font-semibold"
+                        >
+                          <KeyRound size={14} /> Accès
+                        </button>
                         <button
                           onClick={() => { setEditingShop(s); setFormOpen(true); }}
                           className="tap-scale w-8 h-8 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center"
@@ -309,10 +302,20 @@ export function SuperAdminPage() {
               await updateShop(editingShop.id, input);
             } else {
               const result = await createShop(input);
-              setJustCreated({ name: result.shop.name, code: result.code });
+              setSecurity({ shop: { ...result.shop, code: result.code }, initialCode: result });
             }
           }}
         />
+
+        {security && (
+          <ShopSecurityModal
+            key={security.shop.id}
+            shop={security.shop}
+            initialCode={security.initialCode}
+            onClose={() => setSecurity(null)}
+            onChanged={fetchAll}
+          />
+        )}
 
         <ConfirmDialog
           open={!!deactivateTarget}

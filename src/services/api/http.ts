@@ -6,6 +6,7 @@
 import { ServiceError } from '../errors';
 import { requestAdminAccess } from '../adminAccess';
 import { getDeviceToken, type DeviceKind } from '../deviceToken';
+import { phoneStorage } from '../phoneStorage';
 import { APP_VERSION } from '../../lib/constants';
 
 // Aucune adresse par défaut : vite.config.ts arrête déjà le dev et le build si elle manque.
@@ -18,32 +19,42 @@ const TOKEN_KEYS: Record<Exclude<AuthScope, 'none'>, string> = {
   superadmin: 'boutik_superadmin_token',
 };
 
+/** La boutique reste connectée ; le superadmin, lui, est déconnecté à la fermeture de l'onglet. */
+const storageFor = (scope: Exclude<AuthScope, 'none'>) =>
+  scope === 'shop'
+    ? phoneStorage
+    : {
+        get: (key: string) => sessionStorage.getItem(key),
+        set: (key: string, value: string) => sessionStorage.setItem(key, value),
+        remove: (key: string) => sessionStorage.removeItem(key),
+      };
+
 export function getToken(scope: Exclude<AuthScope, 'none'>): string | null {
-  return sessionStorage.getItem(TOKEN_KEYS[scope]);
+  return storageFor(scope).get(TOKEN_KEYS[scope]);
 }
 
 export function setToken(scope: Exclude<AuthScope, 'none'>, token: string): void {
-  sessionStorage.setItem(TOKEN_KEYS[scope], token);
+  storageFor(scope).set(TOKEN_KEYS[scope], token);
 }
 
 export function clearToken(scope: Exclude<AuthScope, 'none'>): void {
-  sessionStorage.removeItem(TOKEN_KEYS[scope]);
+  storageFor(scope).remove(TOKEN_KEYS[scope]);
 }
 
 interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   scope?: AuthScope;
-  /** Joint le jeton d'appareil : seulement pour les requêtes qui vérifient un code ou un PIN. */
-  device?: DeviceKind;
+  /** Joint les jetons d'appareil : seulement pour les requêtes qui vérifient un code ou un PIN. */
+  device?: DeviceKind[];
 }
 
-function buildHeaders(scope: AuthScope, device?: DeviceKind): Record<string, string> {
+function buildHeaders(scope: AuthScope, device: DeviceKind[] = []): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-App-Version': APP_VERSION };
   const token = scope === 'none' ? null : getToken(scope);
   if (token) headers.Authorization = `Bearer ${token}`;
-  const deviceToken = device ? getDeviceToken(device) : null;
-  if (deviceToken) headers['X-Device-Token'] = deviceToken;
+  const deviceTokens = device.map(getDeviceToken).filter(Boolean);
+  if (deviceTokens.length) headers['X-Device-Token'] = deviceTokens.join(',');
   return headers;
 }
 
@@ -73,6 +84,7 @@ async function sendRequest<T>(path: string, options: ApiFetchOptions): Promise<T
 
   const { method = 'GET', body, scope = 'shop', device } = options;
 
+  const token = scope === 'none' ? null : getToken(scope);
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: buildHeaders(scope, device),
@@ -88,7 +100,8 @@ async function sendRequest<T>(path: string, options: ApiFetchOptions): Promise<T
     // notifie via un event plutôt qu'un import direct du store (éviterait
     // un cycle d'imports http.ts -> authStore -> services/client -> http.ts)
     // — App.tsx écoute cet event et déclenche le vrai logout().
-    if (res.status === 401 && scope === 'shop') {
+    // Une réponse tardive d'une ancienne session ne ferme pas la nouvelle.
+    if (res.status === 401 && scope === 'shop' && token === getToken('shop')) {
       window.dispatchEvent(new Event('boutik:shop-unauthorized'));
     }
     throw new ServiceError(json?.error ?? 'Une erreur est survenue', res.status, json ?? {});

@@ -16,7 +16,7 @@ class ApiSuperadminAuthService implements ISuperadminAuthService {
         method: 'POST',
         body: { email, password },
         scope: 'none',
-        device: 'superadmin',
+        device: ['superadmin'],
       });
       saveDeviceToken('superadmin', res.device_token);
       setToken('superadmin', res.token);
