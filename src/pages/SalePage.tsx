@@ -139,7 +139,9 @@ export function SalePage() {
 
       <CartDrawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen} onCheckout={() => setPaymentOpen(true)} />
 
+      {/* Nouvelle clé après chaque vente : le mode « crédit » et le client ne passent pas à la vente suivante. */}
       <PaymentModal
+        key={lastOrder?.id ?? 'first-sale'}
         open={paymentOpen}
         onClose={() => setPaymentOpen(false)}
         total={total}
