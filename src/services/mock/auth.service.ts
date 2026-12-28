@@ -26,6 +26,7 @@ class MockAuthService implements IAuthService {
     const shop_id = this.findActivation(shop_code, activation_code);
     const access = db.access[shop_id];
     access.secret = secret;
+    access.activated_at ??= nowISO();
     access.activation_code = undefined;
     access.events.unshift({ actor: 'shop', action: 'activated', created_at: nowISO() });
     const settings = db.settings.find((s) => s.shop_id === shop_id);

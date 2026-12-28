@@ -5,6 +5,9 @@ export interface Shop {
   phone: string;
   is_active: boolean;
   created_at: string;
+  /** Rendus au superadmin seulement. */
+  activated_at?: string | null;
+  activation_deadline?: string | null;
 }
 
 export interface Owner {

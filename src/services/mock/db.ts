@@ -22,7 +22,9 @@ export function nowISO(): string {
 /** Accès d'une boutique. Pas de secret : boutique pas encore activée. */
 interface ShopAccess {
   secret?: string;
+  activated_at?: string;
   activation_code?: string;
+  activation_expires_at?: string;
   events: SecurityEvent[];
 }
 

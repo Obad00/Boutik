@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Shop } from '../types';
 import { shopsService } from '../services/client';
-import type { CreateShopInput } from '../services/interfaces';
+import type { CreatedShop, CreateShopInput } from '../services/interfaces';
 
 interface ShopWithCode extends Shop {
   code: string;
@@ -12,7 +12,7 @@ interface ShopsState {
   isLoading: boolean;
   lastCreatedCode: string | null;
   fetchAll: () => Promise<void>;
-  createShop: (input: CreateShopInput) => Promise<{ shop: Shop; code: string }>;
+  createShop: (input: CreateShopInput) => Promise<CreatedShop>;
   updateShop: (shop_id: string, input: Partial<CreateShopInput>) => Promise<void>;
   deactivateShop: (shop_id: string) => Promise<void>;
   reactivateShop: (shop_id: string) => Promise<void>;

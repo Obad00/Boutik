@@ -1,4 +1,4 @@
-import type { IShopsService, CreateShopInput, CreatedShop } from '../interfaces';
+import type { IShopsService, ActivationCode, CreateShopInput, CreatedShop, ShopSupport } from '../interfaces';
 import type { Shop } from '../../types';
 import { apiFetch } from './http';
 
@@ -34,6 +34,22 @@ class ApiShopsService implements IShopsService {
 
   async reactivate(shop_id: string): Promise<Shop> {
     return apiFetch<Shop>(`/superadmin/shops/${shop_id}/reactivate`, { method: 'POST', scope: 'superadmin' });
+  }
+
+  async getSupport(shop_id: string): Promise<ShopSupport> {
+    return apiFetch<ShopSupport>(`/superadmin/shops/${shop_id}/security`, { scope: 'superadmin' });
+  }
+
+  async createActivationCode(shop_id: string): Promise<ActivationCode> {
+    return apiFetch<ActivationCode>(`/superadmin/shops/${shop_id}/activation-code`, { method: 'POST', scope: 'superadmin' });
+  }
+
+  async disconnectPhones(shop_id: string): Promise<void> {
+    await apiFetch(`/superadmin/shops/${shop_id}/disconnect-phones`, { method: 'POST', scope: 'superadmin' });
+  }
+
+  async resetAttempts(shop_id: string): Promise<void> {
+    await apiFetch(`/superadmin/shops/${shop_id}/reset-attempts`, { method: 'POST', scope: 'superadmin' });
   }
 }
 
