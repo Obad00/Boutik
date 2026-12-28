@@ -44,7 +44,7 @@ export function SuperAdminPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<Tab>('shops');
+  const [tab, setTab] = useState<Tab>('stats');
   const [shopFilter, setShopFilter] = useState<ShopFilter>('active');
 
   const shops = useShopsStore((s) => s.shops);
@@ -152,48 +152,50 @@ export function SuperAdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] px-4 md:px-8 lg:px-12 pt-6 pb-10">
-      <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-[var(--color-canvas)]">
+      <header className="flex items-center justify-between bg-[var(--color-surface)] border-b border-[var(--color-border)] pl-4 pr-2 md:px-8 lg:px-12 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+        <Logo className="h-7" />
+        <button
+          onClick={() => setLogoutConfirmOpen(true)}
+          className="tap-scale w-11 h-11 rounded-xl text-[var(--color-ink-soft)] hover:bg-black/5 flex items-center justify-center shrink-0"
+          aria-label="Déconnexion"
+          title="Déconnexion"
+        >
+          <LogOut size={20} />
+        </button>
+      </header>
+
+      <div className="flex flex-col gap-5 px-4 md:px-8 lg:px-12 pt-5 pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display font-bold text-xl">Superadmin</h1>
             <p className="text-sm text-[var(--color-ink-soft)]">
               {tab === 'shops' ? 'Créez et gérez les boutiques de la plateforme' : "Vue d'ensemble de toutes les boutiques"}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            {tab === 'shops' && (
-              <Button size="sm" icon={<Plus size={16} />} onClick={() => { setEditingShop(null); setFormOpen(true); }}>
-                Nouvelle boutique
-              </Button>
-            )}
-            <button
-              onClick={() => setLogoutConfirmOpen(true)}
-              className="tap-scale w-9 h-9 rounded-xl bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center shrink-0"
-              aria-label="Déconnexion"
-              title="Déconnexion"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
+          {tab === 'shops' && (
+            <Button size="sm" icon={<Plus size={16} />} onClick={() => { setEditingShop(null); setFormOpen(true); }}>
+              Nouvelle boutique
+            </Button>
+          )}
         </div>
 
         <div className="flex bg-black/[0.04] rounded-full p-1 text-sm font-semibold self-start">
           <button
-            onClick={() => setTab('shops')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full tap-scale ${
-              tab === 'shops' ? 'bg-white shadow-sm text-[var(--color-ink)]' : 'text-[var(--color-ink-faint)]'
-            }`}
-          >
-            <List size={14} /> Boutiques
-          </button>
-          <button
             onClick={() => setTab('stats')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full tap-scale ${
+            className={`flex items-center gap-1.5 px-4 min-h-11 rounded-full tap-scale ${
               tab === 'stats' ? 'bg-white shadow-sm text-[var(--color-ink)]' : 'text-[var(--color-ink-faint)]'
             }`}
           >
-            <BarChart3 size={14} /> Statistiques
+            <BarChart3 size={16} /> Statistiques
+          </button>
+          <button
+            onClick={() => setTab('shops')}
+            className={`flex items-center gap-1.5 px-4 min-h-11 rounded-full tap-scale ${
+              tab === 'shops' ? 'bg-white shadow-sm text-[var(--color-ink)]' : 'text-[var(--color-ink-faint)]'
+            }`}
+          >
+            <List size={16} /> Boutiques
           </button>
         </div>
 
@@ -241,12 +243,12 @@ export function SuperAdminPage() {
                         <div className="flex items-center gap-1.5">
                           <p className="font-semibold text-sm truncate">{s.name}</p>
                           {!s.is_active && <Badge tone="neutral">Désactivée</Badge>}
-                          <Badge tone={s.activated_at ? 'success' : 'warning'}>{s.activated_at ? 'Activée' : 'À activer'}</Badge>
+                          <Badge tone={s.activated_at ? 'success' : 'warning'}>{s.activated_at ? 'Sécurisée' : 'À activer'}</Badge>
                         </div>
                         <p className="text-xs text-[var(--color-ink-faint)] truncate">{s.address} · {s.phone}</p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 bg-black/[0.04] rounded-full px-3 py-1.5 shrink-0">
                         <span className="font-mono-num font-semibold text-xs">{s.code}</span>
                         <button onClick={() => handleCopy(s.code)} className="tap-scale text-[var(--color-ink-faint)]" aria-label="Copier le code boutique">
@@ -256,13 +258,13 @@ export function SuperAdminPage() {
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={() => setSecurity({ shop: s })}
-                          className="tap-scale h-8 px-3 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center gap-1.5 text-xs font-semibold"
+                          className="tap-scale h-11 px-3 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center gap-1.5 text-xs font-semibold"
                         >
                           <KeyRound size={14} /> Accès
                         </button>
                         <button
                           onClick={() => { setEditingShop(s); setFormOpen(true); }}
-                          className="tap-scale w-8 h-8 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center"
+                          className="tap-scale w-11 h-11 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center"
                           aria-label="Modifier la boutique"
                         >
                           <Pencil size={14} />
@@ -270,20 +272,16 @@ export function SuperAdminPage() {
                         {s.is_active ? (
                           <button
                             onClick={() => setDeactivateTarget(s)}
-                            className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center"
-                            aria-label="Désactiver la boutique"
-                            title="Désactiver la boutique"
+                            className="tap-scale h-11 px-3 rounded-xl bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center gap-1.5 text-xs font-semibold"
                           >
-                            <PowerOff size={14} />
+                            <PowerOff size={14} /> Désactiver
                           </button>
                         ) : (
                           <button
                             onClick={() => setReactivateTarget(s)}
-                            className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-in-soft)] text-[var(--color-cash-in)] flex items-center justify-center"
-                            aria-label="Réactiver la boutique"
-                            title="Réactiver la boutique"
+                            className="tap-scale h-11 px-3 rounded-xl bg-[var(--color-cash-in-soft)] text-[var(--color-cash-in)] flex items-center gap-1.5 text-xs font-semibold"
                           >
-                            <Power size={14} />
+                            <Power size={14} /> Réactiver
                           </button>
                         )}
                       </div>

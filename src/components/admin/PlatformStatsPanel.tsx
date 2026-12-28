@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BarChart3, AlertCircle } from 'lucide-react';
 import { usePlatformStatsStore } from '../../store/platformStatsStore';
+import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { PlatformKpiCards } from './PlatformKpiCards';
 import { PlatformTrendCharts } from './PlatformTrendCharts';
@@ -19,11 +20,16 @@ export function PlatformStatsPanel() {
 
   if (error) {
     return (
-      <EmptyState
-        icon={<AlertCircle size={22} />}
-        title="Impossible de charger les statistiques"
-        subtitle="Vérifiez la connexion au serveur puis réessayez."
-      />
+      <div role="alert" className="flex flex-col items-center pb-10">
+        <EmptyState
+          icon={<AlertCircle size={22} />}
+          title="Impossible de charger les statistiques"
+          subtitle="Vérifiez votre connexion, puis réessayez. L'onglet Boutiques reste utilisable."
+        />
+        <Button variant="secondary" onClick={() => void fetchStats()}>
+          Réessayer
+        </Button>
+      </div>
     );
   }
 
