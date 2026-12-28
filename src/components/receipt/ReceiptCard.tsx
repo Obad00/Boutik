@@ -83,43 +83,18 @@ export function ReceiptCard({
         )}
       </div>
 
-      {/* Boutons d'impression */}
-      <div className="flex flex-col gap-2.5">
-        {/* Impression système — universel */}
-        <Button
-          variant="secondary"
-          fullWidth
-          icon={<Printer size={18} />}
-          onClick={onPrintWindow}
-          disabled={isPrintingWindow}
-        >
-          {isPrintingWindow ? 'Ouverture…' : 'Imprimer (USB / Réseau)'}
-        </Button>
-
-        {/* Impression Bluetooth — Chrome/Edge uniquement */}
-        <Button
-          variant="secondary"
-          fullWidth
-          icon={<Bluetooth size={18} />}
-          onClick={onPrintBluetooth}
-          disabled={isPrintingBluetooth || !isBluetoothSupported}
-          title={
-            !isBluetoothSupported
-              ? 'Web Bluetooth non disponible — utilisez Chrome ou Edge'
-              : undefined
-          }
-        >
-          {isPrintingBluetooth
-            ? 'Impression…'
-            : !isBluetoothSupported
-              ? 'Bluetooth (non disponible)'
-              : 'Imprimer (Bluetooth)'}
-        </Button>
-
-      </div>
-
-      {/* Toujours visible, même avec un long ticket. */}
-      <div className="sticky -bottom-5 sm:rounded-b-2xl -mx-5 -mb-5 px-5 py-4 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+      {/* Toujours visible, même avec un long ticket. Sans Bluetooth (iPhone), un seul bouton d'impression. */}
+      <div className="sticky -bottom-5 sm:rounded-b-2xl -mx-5 -mb-5 px-5 py-3 flex flex-col gap-2 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+        <div className="flex gap-2">
+          <Button variant="secondary" fullWidth icon={<Printer size={18} />} onClick={onPrintWindow} disabled={isPrintingWindow} aria-label="Imprimer (USB / Réseau)">
+            {isPrintingWindow ? 'Ouverture…' : 'Imprimer'}
+          </Button>
+          {isBluetoothSupported && (
+            <Button variant="secondary" fullWidth icon={<Bluetooth size={18} />} onClick={onPrintBluetooth} disabled={isPrintingBluetooth} aria-label="Imprimer (Bluetooth)">
+              {isPrintingBluetooth ? 'Impression…' : 'Bluetooth'}
+            </Button>
+          )}
+        </div>
         <Button size="lg" fullWidth onClick={onDone}>
           Nouvelle vente
         </Button>
