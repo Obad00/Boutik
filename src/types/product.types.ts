@@ -31,3 +31,6 @@ export interface ProductInput {
   stock_quantity: number;
   stock_alert_threshold: number;
 }
+
+/** `expected_stock` : stock lu à l'ouverture du formulaire, envoyé avec toute correction du stock. */
+export type ProductUpdate = Partial<ProductInput> & { expected_stock?: number };

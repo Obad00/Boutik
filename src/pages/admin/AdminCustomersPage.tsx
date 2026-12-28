@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { useCustomersStore } from '../../store/customersStore';
 import { CustomerForm } from '../../components/admin/CustomerForm';
+import { DeleteDialog } from '../../components/admin/DeleteDialog';
 import { Button } from '../../components/ui/Button';
 import { formatFCFA } from '../../lib/currency';
 import type { Customer } from '../../types';
@@ -17,6 +18,7 @@ export function AdminCustomersPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState<Customer | null>(null);
 
   useEffect(() => {
     if (shop_id) fetchAll(shop_id);
@@ -56,7 +58,8 @@ export function AdminCustomersPage() {
               <Pencil size={14} />
             </button>
             <button
-              onClick={() => shop_id && removeCustomer(shop_id, c.id)}
+              onClick={() => setDeleting(c)}
+              aria-label={`Supprimer ${c.name}`}
               className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center shrink-0"
             >
               <Trash2 size={14} />
@@ -74,6 +77,15 @@ export function AdminCustomersPage() {
           if (editing) await updateCustomer(shop_id, editing.id, input);
           else await createCustomer(shop_id, input);
         }}
+      />
+
+      <DeleteDialog
+        target={deleting}
+        title="Supprimer le client"
+        onDelete={async (id) => {
+          if (shop_id) await removeCustomer(shop_id, id);
+        }}
+        onClose={() => setDeleting(null)}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Product, ProductInput, Category } from '../types';
+import type { Product, ProductInput, ProductUpdate, Category } from '../types';
 import { productsService, categoriesService } from '../services/client';
 
 interface ProductsState {
@@ -8,7 +8,7 @@ interface ProductsState {
   isLoading: boolean;
   fetchAll: (shop_id: string) => Promise<void>;
   createProduct: (shop_id: string, input: ProductInput) => Promise<void>;
-  updateProduct: (shop_id: string, id: string, input: Partial<ProductInput>) => Promise<void>;
+  updateProduct: (shop_id: string, id: string, input: ProductUpdate) => Promise<void>;
   removeProduct: (shop_id: string, id: string) => Promise<void>;
   createCategory: (shop_id: string, name: string) => Promise<void>;
   updateCategory: (shop_id: string, id: string, name: string) => Promise<void>;

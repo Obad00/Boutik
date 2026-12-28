@@ -1,6 +1,7 @@
 import type { IStockMovementsService } from '../interfaces';
 import type { StockMovement, StockMovementType } from '../../types';
 import { db, uid, nowISO } from './db';
+import { productsService } from './products.service';
 
 const delay = (ms = 80) => new Promise((r) => setTimeout(r, ms));
 
@@ -28,6 +29,7 @@ class MockStockMovementsService implements IStockMovementsService {
     reason: string
   ): Promise<StockMovement> {
     await delay();
+    if (type === 'in') await productsService.adjustStock(shop_id, product_id, quantity);
     const movement: StockMovement = {
       id: uid('stkmv'),
       shop_id,

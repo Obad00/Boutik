@@ -3,6 +3,8 @@
 // pour que les stores existants (qui font déjà try/catch autour des appels aux
 // services) continuent de fonctionner sans changement.
 
+import { ServiceError } from '../errors';
+
 // const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000/api';
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://boutik.meblo.cloud/api';
 
@@ -58,7 +60,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     if (res.status === 401 && scope === 'shop') {
       window.dispatchEvent(new Event('boutik:shop-unauthorized'));
     }
-    throw new Error(json?.error ?? 'Une erreur est survenue');
+    throw new ServiceError(json?.error ?? 'Une erreur est survenue', res.status, json ?? {});
   }
 
   return json as T;

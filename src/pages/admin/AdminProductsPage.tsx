@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { useProductsStore } from '../../store/productsStore';
 import { ProductForm } from '../../components/admin/ProductForm';
+import { DeleteDialog } from '../../components/admin/DeleteDialog';
 import { Button } from '../../components/ui/Button';
 import { formatFCFA } from '../../lib/currency';
 import { UNIT_LABELS } from '../../types';
@@ -19,6 +20,7 @@ export function AdminProductsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
 
   useEffect(() => {
     if (shop_id) fetchAll(shop_id);
@@ -60,7 +62,8 @@ export function AdminProductsPage() {
               <Pencil size={14} />
             </button>
             <button
-              onClick={() => shop_id && removeProduct(shop_id, p.id)}
+              onClick={() => setDeleting(p)}
+              aria-label={`Supprimer ${p.name}`}
               className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center shrink-0"
             >
               <Trash2 size={14} />
@@ -74,11 +77,21 @@ export function AdminProductsPage() {
         onClose={() => setFormOpen(false)}
         product={editing}
         categories={categories}
-        onSubmit={async (input) => {
-          if (!shop_id) return;
-          if (editing) await updateProduct(shop_id, editing.id, input);
-          else await createProduct(shop_id, input);
+        onCreate={async (input) => {
+          if (shop_id) await createProduct(shop_id, input);
         }}
+        onUpdate={async (input) => {
+          if (shop_id && editing) await updateProduct(shop_id, editing.id, input);
+        }}
+      />
+
+      <DeleteDialog
+        target={deleting}
+        title="Supprimer l'article"
+        onDelete={async (id) => {
+          if (shop_id) await removeProduct(shop_id, id);
+        }}
+        onClose={() => setDeleting(null)}
       />
     </div>
   );

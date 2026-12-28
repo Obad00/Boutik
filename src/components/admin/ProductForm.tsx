@@ -3,15 +3,17 @@ import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
-import type { Product, ProductInput, Category, ProductUnit } from '../../types';
+import type { Product, ProductInput, ProductUpdate, Category, ProductUnit } from '../../types';
 import { UNIT_LABELS } from '../../types';
+import { ServiceError, errorMessage } from '../../services/errors';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   product: Product | null;
   categories: Category[];
-  onSubmit: (input: ProductInput) => Promise<void>;
+  onCreate: (input: ProductInput) => Promise<void>;
+  onUpdate: (input: ProductUpdate) => Promise<void>;
 }
 
 const emptyForm: ProductInput = {
@@ -24,11 +26,16 @@ const emptyForm: ProductInput = {
   stock_alert_threshold: 5,
 };
 
-export function ProductForm({ open, onClose, product, categories, onSubmit }: Props) {
+export function ProductForm({ open, onClose, product, categories, onCreate, onUpdate }: Props) {
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  /** Dernier stock connu du serveur : sert à savoir si l'utilisateur l'a vraiment modifié. */
+  const [knownStock, setKnownStock] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setError(null);
+    setKnownStock(product?.stock_quantity ?? 0);
     if (product) {
       setForm({
         name: product.name,
@@ -47,9 +54,30 @@ export function ProductForm({ open, onClose, product, categories, onSubmit }: Pr
   async function handleSubmit() {
     if (!form.name.trim() || !form.category_id || form.price_sell <= 0) return;
     setSubmitting(true);
+    setError(null);
     try {
-      await onSubmit(form);
+      if (!product) {
+        await onCreate(form);
+      } else {
+        // Le stock n'est envoyé que s'il a été modifié : sinon, enregistrer un simple
+        // changement de prix annulerait les ventes faites depuis l'ouverture.
+        const { stock_quantity, ...otherFields } = form;
+        await onUpdate(
+          stock_quantity === knownStock ? otherFields : { ...otherFields, stock_quantity, expected_stock: knownStock }
+        );
+      }
       onClose();
+    } catch (e) {
+      if (e instanceof ServiceError && e.data.code === 'stock_changed') {
+        const currentStock = Number(e.data.stock_quantity);
+        setKnownStock(currentStock);
+        setForm({ ...form, stock_quantity: currentStock });
+        setError(
+          `Le stock a changé pendant la modification : il est maintenant de ${currentStock}. Rien n'a été enregistré. Vérifie le stock, puis enregistre.`
+        );
+      } else {
+        setError(errorMessage(e));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -105,6 +133,11 @@ export function ProductForm({ open, onClose, product, categories, onSubmit }: Pr
             onChange={(e) => setForm({ ...form, stock_alert_threshold: Number(e.target.value) })}
           />
         </div>
+        {error && (
+          <p role="alert" className="text-sm text-[var(--color-cash-out)]">
+            {error}
+          </p>
+        )}
         <Button size="lg" fullWidth onClick={handleSubmit} disabled={submitting || !form.name.trim() || !form.category_id}>
           {submitting ? 'Enregistrement…' : product ? 'Enregistrer' : 'Ajouter l\'article'}
         </Button>
