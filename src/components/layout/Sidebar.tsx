@@ -5,6 +5,7 @@ import { useShop } from '../../hooks/useShop';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { BluetoothStatus } from './BluetoothStatus';
+import { APP_NAME } from '../../lib/constants';
 
 const ICONS = { ShoppingCart, Package, Wallet, HandCoins, History };
 
@@ -28,7 +29,7 @@ export function Sidebar() {
           <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-[18px] h-[18px]" />
         </div>
         <div className="min-w-0">
-          <p className="font-display font-bold leading-tight truncate">{shop?.name ?? 'Boutik'}</p>
+          <p className="font-display font-bold leading-tight truncate">{shop?.name ?? APP_NAME}</p>
           <p className="text-xs text-white/50 truncate">{shop?.address}</p>
         </div>
       </div>

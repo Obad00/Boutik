@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { useAuthStore } from '../store/authStore';
+import { APP_NAME, APP_TAGLINE } from '../lib/constants';
 
 export function LoginPage() {
   const [code, setCode] = useState('');
@@ -25,8 +26,8 @@ export function LoginPage() {
           <div className="w-16 h-16 rounded-3xl bg-white/10 flex items-center justify-center mb-5">
             <img src="/icons/boutik-icon-monochrome.svg" alt="" className="w-8 h-8" />
           </div>
-          <h1 className="font-display font-extrabold text-3xl text-white">Boutik</h1>
-          <p className="text-white/60 mt-2 text-sm">La caisse et la gestion de votre boutique, simplement.</p>
+          <h1 className="font-display font-extrabold text-3xl text-white">{APP_NAME}</h1>
+          <p className="text-white/60 mt-2 text-sm">{APP_TAGLINE}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-[var(--radius-card-lg)] p-6 shadow-2xl flex flex-col gap-4">
