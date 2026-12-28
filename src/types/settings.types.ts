@@ -5,5 +5,7 @@ export interface ShopSettings {
   address: string;
   phone: string;
   receipt_footer?: string;
-  admin_pin: string;
+  /** Envoyés seulement pour changer le PIN, jamais renvoyés par le serveur. */
+  admin_pin?: string;
+  current_admin_pin?: string;
 }

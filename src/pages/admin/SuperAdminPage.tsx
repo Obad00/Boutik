@@ -24,6 +24,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { superadminAuthService } from '../../services/client';
+import { errorMessage } from '../../services/errors';
 import { APP_NAME } from '../../lib/constants';
 import type { Shop } from '../../types';
 
@@ -36,7 +37,7 @@ export function SuperAdminPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<Tab>('shops');
   const [shopFilter, setShopFilter] = useState<ShopFilter>('active');
@@ -63,13 +64,15 @@ export function SuperAdminPage() {
   }, [unlocked, fetchAll]);
 
   async function handleUnlock() {
-    const session = await superadminAuthService.login(email, password);
-    if (session) {
-      sessionStorage.setItem(UNLOCK_KEY, 'true');
-      setUnlocked(true);
-      setError(false);
-    } else {
-      setError(true);
+    try {
+      const session = await superadminAuthService.login(email, password);
+      if (session) {
+        sessionStorage.setItem(UNLOCK_KEY, 'true');
+        setUnlocked(true);
+      }
+      setError(session ? null : 'Identifiants incorrects');
+    } catch (e) {
+      setError(errorMessage(e));
     }
   }
 
@@ -105,7 +108,7 @@ export function SuperAdminPage() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              setError(false);
+              setError(null);
             }}
             className="text-center"
             autoFocus
@@ -116,7 +119,7 @@ export function SuperAdminPage() {
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
-              setError(false);
+              setError(null);
             }}
             className="text-center"
             rightElement={
@@ -131,7 +134,7 @@ export function SuperAdminPage() {
               </button>
             }
           />
-          {error && <p className="text-sm text-[var(--color-cash-out)]">Identifiants incorrects</p>}
+          {error && <p className="text-sm text-[var(--color-cash-out)]">{error}</p>}
           <Button fullWidth onClick={handleUnlock} disabled={!email || !password}>
             Déverrouiller
           </Button>

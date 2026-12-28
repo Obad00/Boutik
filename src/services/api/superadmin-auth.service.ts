@@ -1,8 +1,11 @@
 import type { ISuperadminAuthService, SuperadminSession } from '../interfaces';
+import { ServiceError } from '../errors';
+import { saveDeviceToken } from '../deviceToken';
 import { apiFetch, clearToken, getToken, setToken } from './http';
 
 interface SuperadminLoginResponse {
   token: string;
+  device_token?: string;
   superadmin: SuperadminSession;
 }
 
@@ -13,11 +16,14 @@ class ApiSuperadminAuthService implements ISuperadminAuthService {
         method: 'POST',
         body: { email, password },
         scope: 'none',
+        device: 'superadmin',
       });
+      saveDeviceToken('superadmin', res.device_token);
       setToken('superadmin', res.token);
       return res.superadmin;
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof ServiceError && error.status === 401) return null;
+      throw error;
     }
   }
 

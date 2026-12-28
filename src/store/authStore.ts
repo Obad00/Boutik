@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AuthSession } from '../types';
 import { authService } from '../services/client';
+import { errorMessage } from '../services/errors';
 
 interface AuthState {
   session: AuthSession | null;
@@ -38,8 +39,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
       set({ session, isLoading: false });
       return true;
-    } catch {
-      set({ isLoading: false, error: 'Une erreur est survenue. Réessayez.' });
+    } catch (e) {
+      set({ isLoading: false, error: errorMessage(e) });
       return false;
     }
   },
