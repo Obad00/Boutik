@@ -4,6 +4,9 @@
 // services) continuent de fonctionner sans changement.
 
 import { ServiceError } from '../errors';
+import { requestAdminAccess } from '../adminAccess';
+import { getDeviceToken, type DeviceKind } from '../deviceToken';
+import { APP_VERSION } from '../../lib/constants';
 
 // Aucune adresse par défaut : vite.config.ts arrête déjà le dev et le build si elle manque.
 const API_URL = import.meta.env.VITE_API_URL as string | undefined;
@@ -31,22 +34,48 @@ interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   scope?: AuthScope;
+  /** Joint le jeton d'appareil : seulement pour les requêtes qui vérifient un code ou un PIN. */
+  device?: DeviceKind;
+}
+
+function buildHeaders(scope: AuthScope, device?: DeviceKind): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-App-Version': APP_VERSION };
+  const token = scope === 'none' ? null : getToken(scope);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const deviceToken = device ? getDeviceToken(device) : null;
+  if (deviceToken) headers['X-Device-Token'] = deviceToken;
+  return headers;
+}
+
+/** Prévient le serveur sans attendre ni signaler d'échec, même si la page se ferme. */
+export async function notifyServer(method: 'POST' | 'DELETE', path: string): Promise<void> {
+  if (!API_URL || !getToken('shop')) return;
+  try {
+    await fetch(`${API_URL}${path}`, { method, headers: buildHeaders('shop'), keepalive: true });
+  } catch {
+    // Hors réseau : l'accès admin expirera seul sur le serveur.
+  }
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  try {
+    return await sendRequest<T>(path, options);
+  } catch (error) {
+    // Accès admin expiré : on redemande le PIN, puis on renvoie la même requête une fois.
+    const needsPin = error instanceof ServiceError && error.data.code === 'admin_required';
+    if (needsPin && (await requestAdminAccess())) return sendRequest<T>(path, options);
+    throw error;
+  }
+}
+
+async function sendRequest<T>(path: string, options: ApiFetchOptions): Promise<T> {
   if (!API_URL) throw new Error('VITE_API_URL manque : aucune requête envoyée.');
 
-  const { method = 'GET', body, scope = 'shop' } = options;
-
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (scope !== 'none') {
-    const token = getToken(scope);
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  const { method = 'GET', body, scope = 'shop', device } = options;
 
   const res = await fetch(`${API_URL}${path}`, {
     method,
-    headers,
+    headers: buildHeaders(scope, device),
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 

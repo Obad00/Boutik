@@ -4,6 +4,7 @@ import { useShop } from '../../hooks/useShop';
 import { useProductsStore } from '../../store/productsStore';
 import { CategoryForm } from '../../components/admin/CategoryForm';
 import { Button } from '../../components/ui/Button';
+import { errorMessage } from '../../services/errors';
 import type { Category } from '../../types';
 
 export function AdminCategoriesPage() {
@@ -16,10 +17,21 @@ export function AdminCategoriesPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (shop_id) fetchAll(shop_id);
   }, [shop_id, fetchAll]);
+
+  async function handleRemove(id: string) {
+    if (!shop_id) return;
+    setError(null);
+    try {
+      await removeCategory(shop_id, id);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -36,6 +48,12 @@ export function AdminCategoriesPage() {
         </Button>
       </div>
 
+      {error && (
+        <p role="alert" className="text-sm text-[var(--color-cash-out)]">
+          {error}
+        </p>
+      )}
+
       <div className="flex flex-col gap-2">
         {categories.map((c) => (
           <div key={c.id} className="flex items-center gap-3 bg-[var(--color-surface)] rounded-2xl p-3.5 shadow-[0_2px_12px_-4px_rgba(19,26,44,0.08)]">
@@ -50,7 +68,8 @@ export function AdminCategoriesPage() {
               <Pencil size={14} />
             </button>
             <button
-              onClick={() => shop_id && removeCategory(shop_id, c.id)}
+              onClick={() => handleRemove(c.id)}
+              aria-label={`Supprimer ${c.name}`}
               className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center shrink-0"
             >
               <Trash2 size={14} />

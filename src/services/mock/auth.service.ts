@@ -1,5 +1,6 @@
 import type { IAuthService } from '../interfaces';
 import type { AuthSession } from '../../types';
+import { ServiceError } from '../errors';
 import { db } from './db';
 
 const SESSION_KEY = 'boutik_session';
@@ -33,12 +34,13 @@ class MockAuthService implements IAuthService {
     sessionStorage.removeItem(SESSION_KEY);
   }
 
-  async verifyAdminPin(pin: string): Promise<boolean> {
-    const session = this.getSession();
-    if (!session) return false;
-    const settings = db.settings.find((s) => s.shop_id === session.shop.id);
-    return settings?.admin_pin === pin;
+  async verifyAdminPin(pin: string): Promise<void> {
+    const shop_id = this.getSession()?.shop.id;
+    const settings = db.settings.find((s) => s.shop_id === shop_id);
+    if (settings?.admin_pin !== pin) throw new ServiceError('Code PIN incorrect.', 403, { code: 'pin_incorrect' });
   }
+
+  closeAdminAccess(): void {}
 
   private persist(session: AuthSession) {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
