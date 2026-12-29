@@ -5,6 +5,9 @@ export interface ICustomersService {
   get(shop_id: string, id: string): Promise<Customer | undefined>;
   create(shop_id: string, input: CustomerInput): Promise<Customer>;
   update(shop_id: string, id: string, input: Partial<CustomerInput>): Promise<Customer>;
-  remove(shop_id: string, id: string): Promise<void>;
+  /** Quitte les listes, sans rien effacer. */
+  archive(shop_id: string, id: string): Promise<void>;
+  listArchived(shop_id: string): Promise<Customer[]>;
+  restore(shop_id: string, id: string): Promise<void>;
   adjustDebt(shop_id: string, id: string, delta: number): Promise<Customer>;
 }

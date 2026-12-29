@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import type { Product, ProductInput, ProductUpdate, Category } from '../types';
+import type { Product, ProductInput, ProductUpdate, Category, StockCorrectionInput } from '../types';
 import { productsService, categoriesService } from '../services/client';
+import { usePendingStore } from './pendingStore';
 
 interface ProductsState {
   products: Product[];
@@ -9,7 +10,10 @@ interface ProductsState {
   fetchAll: (shop_id: string) => Promise<void>;
   createProduct: (shop_id: string, input: ProductInput) => Promise<void>;
   updateProduct: (shop_id: string, id: string, input: ProductUpdate) => Promise<void>;
-  removeProduct: (shop_id: string, id: string) => Promise<void>;
+  correctStock: (shop_id: string, id: string, input: StockCorrectionInput) => Promise<void>;
+  archiveProduct: (shop_id: string, id: string) => Promise<void>;
+  restoreProduct: (shop_id: string, id: string) => Promise<void>;
+  listArchived: (shop_id: string) => Promise<Product[]>;
   createCategory: (shop_id: string, name: string) => Promise<void>;
   updateCategory: (shop_id: string, id: string, name: string) => Promise<void>;
   removeCategory: (shop_id: string, id: string) => Promise<void>;
@@ -39,10 +43,27 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
     await get().fetchAll(shop_id);
   },
 
-  removeProduct: async (shop_id, id) => {
-    await productsService.remove(shop_id, id);
+  correctStock: async (shop_id, id, input) => {
+    try {
+      await usePendingStore.getState().sendOnce(`correction:${id}`, input, (p, request_id) =>
+        productsService.correctStock(shop_id, id, p, request_id));
+    } finally {
+      // Même refusée, pour montrer le vrai stock. Une actualisation ratée ne doit pas la faire recommencer.
+      await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
+    }
+  },
+
+  archiveProduct: async (shop_id, id) => {
+    await productsService.archive(shop_id, id);
     await get().fetchAll(shop_id);
   },
+
+  restoreProduct: async (shop_id, id) => {
+    await productsService.restore(shop_id, id);
+    await get().fetchAll(shop_id);
+  },
+
+  listArchived: (shop_id) => productsService.listArchived(shop_id),
 
   createCategory: async (shop_id, name) => {
     await categoriesService.create(shop_id, name);

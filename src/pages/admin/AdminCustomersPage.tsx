@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Archive } from 'lucide-react';
 import { useShop } from '../../hooks/useShop';
 import { useCustomersStore } from '../../store/customersStore';
+import { ArchivedList } from '../../components/admin/ArchivedList';
 import { CustomerForm } from '../../components/admin/CustomerForm';
-import { DeleteDialog } from '../../components/admin/DeleteDialog';
+import { ArchiveDialog } from '../../components/admin/ArchiveDialog';
 import { Button } from '../../components/ui/Button';
 import { formatFCFA } from '../../lib/currency';
 import type { Customer } from '../../types';
@@ -14,11 +15,13 @@ export function AdminCustomersPage() {
   const fetchAll = useCustomersStore((s) => s.fetchAll);
   const createCustomer = useCustomersStore((s) => s.createCustomer);
   const updateCustomer = useCustomersStore((s) => s.updateCustomer);
-  const removeCustomer = useCustomersStore((s) => s.removeCustomer);
+  const archiveCustomer = useCustomersStore((s) => s.archiveCustomer);
+  const restoreCustomer = useCustomersStore((s) => s.restoreCustomer);
+  const listArchived = useCustomersStore((s) => s.listArchived);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
-  const [deleting, setDeleting] = useState<Customer | null>(null);
+  const [archiving, setArchiving] = useState<Customer | null>(null);
 
   useEffect(() => {
     if (shop_id) fetchAll(shop_id);
@@ -53,20 +56,23 @@ export function AdminCustomersPage() {
                 setEditing(c);
                 setFormOpen(true);
               }}
-              className="tap-scale w-8 h-8 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0"
+              aria-label={`Modifier ${c.name}`}
+              className="tap-scale w-11 h-11 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0"
             >
-              <Pencil size={14} />
+              <Pencil size={16} />
             </button>
             <button
-              onClick={() => setDeleting(c)}
-              aria-label={`Supprimer ${c.name}`}
-              className="tap-scale w-8 h-8 rounded-full bg-[var(--color-cash-out-soft)] text-[var(--color-cash-out)] flex items-center justify-center shrink-0"
+              onClick={() => setArchiving(c)}
+              aria-label={`Archiver ${c.name}`}
+              className="tap-scale w-11 h-11 rounded-xl text-[var(--color-ink-soft)] border border-[var(--color-border-strong)] flex items-center justify-center shrink-0"
             >
-              <Trash2 size={14} />
+              <Archive size={16} />
             </button>
           </div>
         ))}
       </div>
+
+      <ArchivedList noun="clients" load={() => listArchived(shop_id!)} onRestore={(id) => restoreCustomer(shop_id!, id)} />
 
       <CustomerForm
         open={formOpen}
@@ -79,13 +85,13 @@ export function AdminCustomersPage() {
         }}
       />
 
-      <DeleteDialog
-        target={deleting}
-        title="Supprimer le client"
-        onDelete={async (id) => {
-          if (shop_id) await removeCustomer(shop_id, id);
+      <ArchiveDialog
+        target={archiving}
+        title="Archiver le client"
+        onArchive={async (id) => {
+          if (shop_id) await archiveCustomer(shop_id, id);
         }}
-        onClose={() => setDeleting(null)}
+        onClose={() => setArchiving(null)}
       />
     </div>
   );

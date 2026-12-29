@@ -22,7 +22,16 @@ class ApiCustomersService implements ICustomersService {
     return apiFetch<Customer>(`/customers/${id}`, { method: 'PUT', body: input });
   }
 
-  async remove(_shop_id: string, id: string): Promise<void> {
+  async listArchived(_shop_id: string): Promise<Customer[]> {
+    return apiFetch<Customer[]>('/customers?archived=1');
+  }
+
+  async restore(_shop_id: string, id: string): Promise<void> {
+    await apiFetch<Customer>(`/customers/${id}/restore`, { method: 'POST' });
+  }
+
+  async archive(_shop_id: string, id: string): Promise<void> {
+    // DELETE archive : l'app d'avant l'appelait déjà pour supprimer.
     await apiFetch<{ ok: true }>(`/customers/${id}`, { method: 'DELETE' });
   }
 

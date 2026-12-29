@@ -10,7 +10,9 @@ interface CustomersState {
   fetchAll: (shop_id: string) => Promise<void>;
   createCustomer: (shop_id: string, input: CustomerInput) => Promise<Customer>;
   updateCustomer: (shop_id: string, id: string, input: Partial<CustomerInput>) => Promise<void>;
-  removeCustomer: (shop_id: string, id: string) => Promise<void>;
+  archiveCustomer: (shop_id: string, id: string) => Promise<void>;
+  restoreCustomer: (shop_id: string, id: string) => Promise<void>;
+  listArchived: (shop_id: string) => Promise<Customer[]>;
   recordPayment: (shop_id: string, customer_id: string, customer_name: string, amount: number) => Promise<void>;
 }
 
@@ -39,15 +41,25 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
     await get().fetchAll(shop_id);
   },
 
-  removeCustomer: async (shop_id, id) => {
-    await customersService.remove(shop_id, id);
+  archiveCustomer: async (shop_id, id) => {
+    await customersService.archive(shop_id, id);
     await get().fetchAll(shop_id);
   },
 
+  restoreCustomer: async (shop_id, id) => {
+    await customersService.restore(shop_id, id);
+    await get().fetchAll(shop_id);
+  },
+
+  listArchived: (shop_id) => customersService.listArchived(shop_id),
+
   recordPayment: async (shop_id, customer_id, customer_name, amount) => {
-    await usePendingStore.getState().sendOnce(`repayment:${customer_id}`, { amount }, (p, id) =>
-      creditPaymentsService.record(shop_id, customer_id, customer_name, p.amount, id));
-    // Déjà enregistré : une actualisation ratée ne doit pas le faire recommencer.
-    await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
+    try {
+      await usePendingStore.getState().sendOnce(`repayment:${customer_id}`, { amount }, (p, id) =>
+        creditPaymentsService.record(shop_id, customer_id, customer_name, p.amount, id));
+    } finally {
+      // Même refusé, pour montrer la vraie dette. Une actualisation ratée ne doit pas le faire recommencer.
+      await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
+    }
   },
 }));

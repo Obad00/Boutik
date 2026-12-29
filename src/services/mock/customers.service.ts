@@ -1,5 +1,6 @@
 import type { ICustomersService } from '../interfaces';
 import type { Customer, CustomerInput } from '../../types';
+import { formatFCFA } from '../../lib/currency';
 import { ServiceError } from '../errors';
 import { db, uid, nowISO } from './db';
 
@@ -8,7 +9,7 @@ const delay = (ms = 100) => new Promise((r) => setTimeout(r, ms));
 class MockCustomersService implements ICustomersService {
   async list(shop_id: string): Promise<Customer[]> {
     await delay();
-    return db.customers.filter((c) => c.shop_id === shop_id);
+    return db.customers.filter((c) => c.shop_id === shop_id && !c.archived_at);
   }
 
   async get(shop_id: string, id: string): Promise<Customer | undefined> {
@@ -31,15 +32,23 @@ class MockCustomersService implements ICustomersService {
     return c;
   }
 
-  async remove(shop_id: string, id: string): Promise<void> {
+  async archive(shop_id: string, id: string): Promise<void> {
     await delay();
-    const idx = db.customers.findIndex((x) => x.shop_id === shop_id && x.id === id);
-    const hasHistory =
-      (db.customers[idx]?.current_debt ?? 0) !== 0 ||
-      db.orders.some((o) => o.customer_id === id) ||
-      db.creditPayments.some((p) => p.customer_id === id);
-    if (hasHistory) throw new ServiceError('Ce client a un historique. Il ne peut pas être supprimé.', 409);
-    if (idx >= 0) db.customers.splice(idx, 1);
+    const c = db.customers.find((x) => x.shop_id === shop_id && x.id === id);
+    if (!c) return;
+    if (c.current_debt > 0) throw new ServiceError(`Ce client doit ${formatFCFA(c.current_debt)}. Il ne peut pas être archivé.`, 409);
+    c.archived_at = nowISO();
+  }
+
+  async restore(shop_id: string, id: string): Promise<void> {
+    await delay();
+    const c = db.customers.find((x) => x.shop_id === shop_id && x.id === id);
+    if (c) c.archived_at = null;
+  }
+
+  async listArchived(shop_id: string): Promise<Customer[]> {
+    await delay();
+    return db.customers.filter((c) => c.shop_id === shop_id && c.archived_at);
   }
 
   async adjustDebt(shop_id: string, id: string, delta: number): Promise<Customer> {
@@ -47,6 +56,7 @@ class MockCustomersService implements ICustomersService {
     const c = db.customers.find((x) => x.shop_id === shop_id && x.id === id);
     if (!c) throw new Error('Client introuvable pour cette boutique');
     c.current_debt = Math.max(0, c.current_debt + delta);
+    if (delta > 0) c.archived_at = null;
     return c;
   }
 }

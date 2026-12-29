@@ -1,5 +1,5 @@
 import type { IProductsService } from '../interfaces';
-import type { Product, ProductInput, ProductUpdate } from '../../types';
+import type { Product, ProductInput, ProductUpdate, StockCorrectionInput, StockMovement } from '../../types';
 import { apiFetch } from './http';
 
 class ApiProductsService implements IProductsService {
@@ -23,7 +23,20 @@ class ApiProductsService implements IProductsService {
     return apiFetch<Product>(`/products/${id}`, { method: 'PUT', body: input });
   }
 
-  async remove(_shop_id: string, id: string): Promise<void> {
+  async listArchived(_shop_id: string): Promise<Product[]> {
+    return apiFetch<Product[]>('/products?archived=1');
+  }
+
+  async restore(_shop_id: string, id: string): Promise<void> {
+    await apiFetch<Product>(`/products/${id}/restore`, { method: 'POST' });
+  }
+
+  async correctStock(_shop_id: string, id: string, input: StockCorrectionInput, request_id: string): Promise<StockMovement> {
+    return apiFetch<StockMovement>(`/products/${id}/correct-stock`, { method: 'POST', body: { ...input, request_id } });
+  }
+
+  async archive(_shop_id: string, id: string): Promise<void> {
+    // DELETE archive : l'app d'avant l'appelait déjà pour supprimer.
     await apiFetch<{ ok: true }>(`/products/${id}`, { method: 'DELETE' });
   }
 }

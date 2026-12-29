@@ -10,6 +10,7 @@ interface OrdersState {
   lastOrder: Order | null;
   fetchAll: (shop_id: string) => Promise<void>;
   createOrder: (shop_id: string, input: CreateOrderInput) => Promise<Order>;
+  cancelOrder: (shop_id: string, order_id: string, reason: string) => Promise<void>;
 }
 
 export const useOrdersStore = create<OrdersState>((set, get) => ({
@@ -29,5 +30,14 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     // La vente est enregistrée : le ticket n'attend pas l'actualisation, et son échec ne change rien.
     void get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
     return order;
+  },
+
+  cancelOrder: async (shop_id, order_id, reason) => {
+    try {
+      await usePendingStore.getState().sendOnce(`cancel:${order_id}`, { reason }, (p, id) => ordersService.cancel(shop_id, order_id, p.reason, id));
+    } finally {
+      // Même refusée : un autre téléphone l'a peut-être déjà annulée. Une actualisation ratée ne change rien.
+      await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
+    }
   },
 }));

@@ -7,7 +7,9 @@ import { formatFCFA } from '../../lib/currency';
 import { formatQuantity, unitLabel } from '../../lib/quantity';
 import { lineTotal } from '../../lib/money';
 import { usePendingStore } from '../../store/pendingStore';
-import type { ProductUnit } from '../../types';
+import type { CartLine, ProductUnit } from '../../types';
+
+const isTooSmall = (line: CartLine) => line.unit_price > 0 && lineTotal(line.unit_price, line.quantity) === 0;
 
 export function Cart({ onCheckout }: { onCheckout: () => void }) {
   const lines = useCartStore((s) => s.lines);
@@ -52,6 +54,7 @@ export function Cart({ onCheckout }: { onCheckout: () => void }) {
                 <QuantitySelector
                   quantity={line.quantity}
                   max={line.stock_available}
+                  isTooSmall={isTooSmall(line)}
                   unit={line.unit as ProductUnit}
                   label={line.product_name}
                   onIncrement={() => increment(line.product_id)}
@@ -77,7 +80,7 @@ export function Cart({ onCheckout }: { onCheckout: () => void }) {
           <span className="font-medium text-[var(--color-ink-soft)]">Total</span>
           <span className="font-display font-bold text-3xl font-mono-num whitespace-nowrap">{formatFCFA(total)}</span>
         </div>
-        <Button size="lg" fullWidth onClick={onCheckout}>
+        <Button size="lg" fullWidth onClick={onCheckout} disabled={!isLocked && lines.some(isTooSmall)}>
           {isLocked ? 'Vente à confirmer' : 'Encaisser'}
         </Button>
       </div>

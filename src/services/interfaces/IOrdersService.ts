@@ -12,6 +12,9 @@ export interface CreateOrderInput {
 }
 
 export interface IOrdersService {
+  /** Ventes annulées comprises : voir Order.canceled_at. */
   list(shop_id: string): Promise<Order[]>;
   create(shop_id: string, input: CreateOrderInput, request_id: string): Promise<Order>;
+  /** Remet le stock, la caisse ou la dette. Demande l'accès admin. */
+  cancel(shop_id: string, order_id: string, reason: string, request_id: string): Promise<Order>;
 }

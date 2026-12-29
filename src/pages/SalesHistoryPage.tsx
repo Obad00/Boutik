@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Wallet, HandCoins, History as HistoryIcon } from 'lucide-react';
+import { Ban, Wallet, HandCoins, History as HistoryIcon } from 'lucide-react';
 import { useShop } from '../hooks/useShop';
 import { useOrdersStore } from '../store/ordersStore';
+import { usePendingStore } from '../store/pendingStore';
+import { useAdminAccessStore } from '../store/adminAccessStore';
+import { authService } from '../services/client';
+import { CancelSaleForm } from '../components/sale/CancelSaleForm';
 import { formatFCFA } from '../lib/currency';
+import { salesSummary } from '../lib/sales';
 import { formatQuantity } from '../lib/quantity';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Badge } from '../components/ui/Badge';
@@ -13,10 +18,13 @@ export function SalesHistoryPage() {
   const { shop_id } = useShop();
   const orders = useOrdersStore((s) => s.orders);
   const fetchAll = useOrdersStore((s) => s.fetchAll);
+  const cancelOrder = useOrdersStore((s) => s.cancelOrder);
+  const pendingItems = usePendingStore((s) => s.items);
 
   const [dateFilter, setDateFilter] = useState(new Date().toISOString().slice(0, 10));
   const [modeFilter, setModeFilter] = useState<FilterMode>('all');
   const [showAllDates, setShowAllDates] = useState(false);
+  const [cancelingId, setCancelingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (shop_id) fetchAll(shop_id);
@@ -30,7 +38,18 @@ export function SalesHistoryPage() {
     });
   }, [orders, dateFilter, modeFilter, showAllDates]);
 
-  const dayTotal = filtered.reduce((sum, o) => sum + o.total, 0);
+  const summary = salesSummary(filtered);
+  const canceling = orders.find((o) => o.id === cancelingId);
+
+  async function handleCancel(pin: string, reason: string) {
+    // Le PIN est vérifié à chaque annulation, puis l'accès admin est refermé, sauf si l'espace admin est ouvert.
+    await authService.verifyAdminPin(pin);
+    try {
+      await cancelOrder(shop_id!, canceling!.id, reason);
+    } finally {
+      if (useAdminAccessStore.getState().status === 'closed') authService.closeAdminAccess();
+    }
+  }
 
   return (
     <div className="px-4 md:px-6 pt-4 md:pt-6 pb-4 max-w-2xl mx-auto flex flex-col gap-4">
@@ -74,9 +93,10 @@ export function SalesHistoryPage() {
 
       <div className="flex items-center justify-between bg-black/[0.03] rounded-2xl px-4 py-3">
         <span className="text-sm font-medium text-[var(--color-ink-soft)]">
-          {filtered.length} vente{filtered.length > 1 ? 's' : ''}
+          {summary.count} vente{summary.count > 1 ? 's' : ''}
+          {summary.canceled > 0 && ` · ${summary.canceled} annulée${summary.canceled > 1 ? 's' : ''}`}
         </span>
-        <span className="font-mono-num font-bold">{formatFCFA(dayTotal)}</span>
+        <span className="font-mono-num font-bold">{formatFCFA(summary.total)}</span>
       </div>
 
       {filtered.length === 0 ? (
@@ -89,7 +109,11 @@ export function SalesHistoryPage() {
                 <p className="text-xs text-[var(--color-ink-faint)]">
                   {new Date(o.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </p>
-                {o.payment_mode === 'cash' ? (
+                {o.canceled_at ? (
+                  <Badge tone="danger">
+                    <Ban size={11} /> Annulée
+                  </Badge>
+                ) : o.payment_mode === 'cash' ? (
                   <Badge tone="success">
                     <Wallet size={11} /> Comptant
                   </Badge>
@@ -99,15 +123,35 @@ export function SalesHistoryPage() {
                   </Badge>
                 )}
               </div>
+              {o.customer_name && <p className="font-semibold text-sm mb-0.5 break-words">{o.customer_name}</p>}
               <p className="text-sm text-[var(--color-ink-soft)] mb-2 truncate">
                 {o.items.map((i) => `${formatQuantity(i.quantity)}x ${i.product_name}`).join(', ')}
-                {o.customer_name ? ` — ${o.customer_name}` : ''}
               </p>
-              <p className="font-mono-num font-bold text-lg">{formatFCFA(o.total)}</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className={`font-mono-num font-bold text-lg ${o.canceled_at ? 'line-through text-[var(--color-ink-faint)]' : ''}`}>{formatFCFA(o.total)}</p>
+                {!o.canceled_at && (
+                  <button
+                    type="button"
+                    onClick={() => setCancelingId(o.id)}
+                    className="tap-scale min-h-11 -my-2 -mr-2 px-3 rounded-xl text-sm font-semibold text-[var(--color-cash-out)]"
+                  >
+                    {pendingItems[`cancel:${o.id}`] ? 'Annulation à confirmer' : 'Annuler la vente'}
+                  </button>
+                )}
+              </div>
+              {o.canceled_at && (
+                <p className="text-sm text-[var(--color-ink-soft)] mt-1 break-words">
+                  Annulée le{' '}
+                  {new Date(o.canceled_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} :{' '}
+                  {o.cancel_reason}
+                </p>
+              )}
             </div>
           ))}
         </div>
       )}
+
+      {canceling && <CancelSaleForm key={canceling.id} order={canceling} onClose={() => setCancelingId(null)} onSubmit={handleCancel} />}
     </div>
   );
 }

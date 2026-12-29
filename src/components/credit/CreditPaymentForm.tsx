@@ -34,7 +34,7 @@ export function CreditPaymentForm({ customer, onClose, onSubmit }: Props) {
         <Input label="Montant remboursé (FCFA)" type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={!!pending} autoFocus />
         {!pending && (
           <button onClick={() => setAmount(String(customer.current_debt))} className="min-h-11 text-sm font-semibold text-[var(--color-accent)] self-start">
-            Rembourser la totalité
+            Tout rembourser ({formatFCFA(customer.current_debt)})
           </button>
         )}
         <OnceActions

@@ -10,12 +10,14 @@ interface Props {
   unit: ProductUnit;
   /** Nom de l'article, pour les lecteurs d'écran. */
   label: string;
+  /** Ligne à 0 FCFA : le serveur la refuse. */
+  isTooSmall: boolean;
   onIncrement: () => void;
   onDecrement: () => void;
   onChange: (quantity: number) => void;
 }
 
-export function QuantitySelector({ quantity, max, unit, label, onIncrement, onDecrement, onChange }: Props) {
+export function QuantitySelector({ quantity, max, unit, label, isTooSmall, onIncrement, onDecrement, onChange }: Props) {
   // Texte en cours de frappe (« 0, » n'est pas encore un nombre). null : le champ montre la quantité du panier.
   const [text, setText] = useState<string | null>(null);
 
@@ -28,6 +30,7 @@ export function QuantitySelector({ quantity, max, unit, label, onIncrement, onDe
   let hint: string | null = null;
   // Reste affiché : sinon, une quantité trop grande serait réduite sans que personne ne le voie.
   if (quantity >= max) hint = `Maximum : ${formatQuantity(max)} en stock`;
+  else if (isTooSmall) hint = 'Trop petit : 0 FCFA';
   else if (text && !allowsDecimals(unit) && /[.,]/.test(text)) hint = 'Nombre entier seulement';
 
   const buttonClass =

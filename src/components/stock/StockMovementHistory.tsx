@@ -20,7 +20,12 @@ export function StockMovementHistory({ movements }: { movements: StockMovement[]
           )}
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm truncate">{m.product_name}</p>
-            <p className="text-xs text-[var(--color-ink-faint)]">{m.reason}</p>
+            <p className="text-xs text-[var(--color-ink-faint)] break-words">{m.reason}</p>
+            {m.old_stock != null && m.new_stock != null && (
+              <p className="text-xs font-medium text-[var(--color-ink-soft)]">
+                Stock : {formatQuantity(m.old_stock)} → {formatQuantity(m.new_stock)}
+              </p>
+            )}
           </div>
           <div className="text-right shrink-0">
             <p className={`font-mono-num font-semibold text-sm ${m.type === 'in' ? 'text-[var(--color-cash-in)]' : 'text-[var(--color-cash-out)]'}`}>

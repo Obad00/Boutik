@@ -1,6 +1,8 @@
 import type { IOrdersService, CreateOrderInput } from '../interfaces';
 import type { Order, OrderItem } from '../../types';
+import { formatFCFA } from '../../lib/currency';
 import { cartTotal } from '../../lib/money';
+import { ServiceError } from '../errors';
 import { db, once, uid, nowISO } from './db';
 import { productsService } from './products.service';
 import { stockMovementsService } from './stock-movements.service';
@@ -17,6 +19,33 @@ class MockOrdersService implements IOrdersService {
 
   async create(shop_id: string, input: CreateOrderInput, request_id: string): Promise<Order> {
     return once(request_id, () => this.record(shop_id, input));
+  }
+
+  async cancel(shop_id: string, order_id: string, reason: string, request_id: string): Promise<Order> {
+    return once(request_id, async () => {
+      await delay();
+      const order = db.orders.find((o) => o.shop_id === shop_id && o.id === order_id);
+      if (!order) throw new ServiceError('Ressource introuvable', 404);
+      if (order.canceled_at) throw new ServiceError('Cette vente est déjà annulée.', 409, { code: 'already_canceled' });
+
+      const title = `Annulation vente #${order_id.slice(-6)}`;
+      if (order.payment_mode === 'credit' && order.customer_id) {
+        const debt = db.customers.find((c) => c.id === order.customer_id)?.current_debt ?? 0;
+        if (debt < order.total) {
+          throw new ServiceError(`Annulation impossible : ${order.customer_name} doit ${formatFCFA(debt)}, moins que cette vente.`, 409);
+        }
+        await customersService.adjustDebt(shop_id, order.customer_id, -order.total);
+      } else {
+        await cashMovementsService.record(shop_id, 'out', order.total, title, order_id);
+      }
+      for (const item of order.items) {
+        // Un mouvement « in » remet aussi la quantité en stock.
+        await stockMovementsService.record(shop_id, item.product_id, item.product_name, 'in', item.quantity, title);
+      }
+      order.canceled_at = nowISO();
+      order.cancel_reason = reason;
+      return order;
+    });
   }
 
   private async record(shop_id: string, { ...input }: CreateOrderInput): Promise<Order> {

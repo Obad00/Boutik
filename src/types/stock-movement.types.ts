@@ -9,4 +9,7 @@ export interface StockMovement {
   quantity: number;
   reason: string;
   created_at: string;
+  /** Remplis seulement par une correction. */
+  old_stock?: number | null;
+  new_stock?: number | null;
 }

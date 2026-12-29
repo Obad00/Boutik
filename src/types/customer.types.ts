@@ -5,6 +5,7 @@ export interface Customer {
   phone?: string;
   current_debt: number;
   created_at: string;
+  archived_at?: string | null;
 }
 
 export interface CustomerInput {

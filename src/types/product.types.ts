@@ -20,6 +20,7 @@ export interface Product {
   stock_quantity: number;
   stock_alert_threshold: number;
   created_at: string;
+  archived_at?: string | null;
 }
 
 export interface ProductInput {
@@ -32,5 +33,12 @@ export interface ProductInput {
   stock_alert_threshold: number;
 }
 
-/** `expected_stock` : stock lu à l'ouverture du formulaire, envoyé avec toute correction du stock. */
-export type ProductUpdate = Partial<ProductInput> & { expected_stock?: number };
+/** Le stock ne se change que par une correction, avec son motif. */
+export type ProductUpdate = Omit<Partial<ProductInput>, 'stock_quantity'>;
+
+/** `expected_stock` : stock affiché pendant le comptage. S'il a changé, rien n'est enregistré. */
+export interface StockCorrectionInput {
+  new_stock: number;
+  expected_stock: number;
+  reason: string;
+}

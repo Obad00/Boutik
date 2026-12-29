@@ -14,7 +14,9 @@ export function CreditPage() {
   const fetchAll = useCustomersStore((s) => s.fetchAll);
   const recordPayment = useCustomersStore((s) => s.recordPayment);
 
-  const [paymentTarget, setPaymentTarget] = useState<Customer | null>(null);
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+  // Relu dans la liste : après un refus, la fenêtre montre la vraie dette.
+  const paymentTarget = customers.find((c) => c.id === paymentId) ?? null;
   const [historyTarget, setHistoryTarget] = useState<Customer | null>(null);
 
   useEffect(() => {
@@ -34,14 +36,14 @@ export function CreditPage() {
         <h2 className="font-display font-semibold text-sm text-[var(--color-ink-soft)] mb-2.5">Clients avec ardoise</h2>
         <CustomerCreditList
           customers={customers}
-          onSelect={(c) => setPaymentTarget(c)}
+          onSelect={(c) => setPaymentId(c.id)}
         />
       </div>
 
       <CreditPaymentForm
         key={paymentTarget?.id}
         customer={paymentTarget}
-        onClose={() => setPaymentTarget(null)}
+        onClose={() => setPaymentId(null)}
         onSubmit={(id, name, amount) => recordPayment(shop_id!, id, name, amount)}
       />
 

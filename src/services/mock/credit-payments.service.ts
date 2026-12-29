@@ -1,5 +1,7 @@
 import type { ICreditPaymentsService } from '../interfaces';
 import type { CreditPayment } from '../../types';
+import { formatFCFA } from '../../lib/currency';
+import { ServiceError } from '../errors';
 import { db, once, uid, nowISO } from './db';
 import { customersService } from './customers.service';
 import { cashMovementsService } from './cash-movements.service';
@@ -33,6 +35,10 @@ class MockCreditPaymentsService implements ICreditPaymentsService {
 
   private async add(shop_id: string, customer_id: string, customer_name: string, amount: number): Promise<CreditPayment> {
     await delay();
+    const debt = db.customers.find((c) => c.shop_id === shop_id && c.id === customer_id)?.current_debt ?? 0;
+    if (amount > debt) {
+      throw new ServiceError(debt > 0 ? `Ce client doit ${formatFCFA(debt)}.` : 'Ce client ne doit rien.', 409, { code: 'debt_exceeded' });
+    }
     const payment: CreditPayment = {
       id: uid('crpay'),
       shop_id,

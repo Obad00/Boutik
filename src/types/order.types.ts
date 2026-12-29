@@ -18,6 +18,9 @@ export interface Order {
   payment_mode: PaymentMode;
   customer_id?: string;
   customer_name?: string;
+  /** Rempli : vente annulée, visible mais hors des totaux. */
+  canceled_at?: string | null;
+  cancel_reason?: string | null;
 }
 
 export interface CartLine {
