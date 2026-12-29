@@ -32,4 +32,18 @@ describe('apiFetch', () => {
     await apiFetch('/products')
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/api/products', expect.anything())
   })
+
+  it('abandonne une demande sans réponse après 20 secondes', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_API_URL', 'http://localhost:8000/api')
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal!.addEventListener('abort', () => reject(new Error('coupé')))
+    }))
+    const { apiFetch } = await import('./http')
+
+    const result = expect(apiFetch('/orders')).rejects.toThrow('coupé')
+    await vi.advanceTimersByTimeAsync(20_000)
+    await result
+    vi.useRealTimers()
+  })
 })

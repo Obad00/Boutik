@@ -3,6 +3,7 @@ import { Wallet, HandCoins, History as HistoryIcon } from 'lucide-react';
 import { useShop } from '../hooks/useShop';
 import { useOrdersStore } from '../store/ordersStore';
 import { formatFCFA } from '../lib/currency';
+import { formatQuantity } from '../lib/quantity';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Badge } from '../components/ui/Badge';
 
@@ -99,7 +100,7 @@ export function SalesHistoryPage() {
                 )}
               </div>
               <p className="text-sm text-[var(--color-ink-soft)] mb-2 truncate">
-                {o.items.map((i) => `${i.quantity}x ${i.product_name}`).join(', ')}
+                {o.items.map((i) => `${formatQuantity(i.quantity)}x ${i.product_name}`).join(', ')}
                 {o.customer_name ? ` — ${o.customer_name}` : ''}
               </p>
               <p className="font-mono-num font-bold text-lg">{formatFCFA(o.total)}</p>

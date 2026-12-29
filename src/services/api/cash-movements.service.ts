@@ -18,11 +18,12 @@ class ApiCashMovementsService implements ICashMovementsService {
     type: CashMovementType,
     amount: number,
     reason: string,
-    _order_id?: string
+    _order_id?: string,
+    request_id?: string
   ): Promise<CashMovement> {
     // Les mouvements liés à une vente sont créés par la transaction POST /orders
     // côté serveur ; ce endpoint sert aux mouvements manuels (appoint, dépense).
-    return apiFetch<CashMovement>('/cash-movements', { method: 'POST', body: { type, amount, reason } });
+    return apiFetch<CashMovement>('/cash-movements', { method: 'POST', body: { type, amount, reason, request_id } });
   }
 }
 

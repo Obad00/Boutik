@@ -11,3 +11,4 @@ export * from './IShopsService';
 export * from './ISuperadminAuthService';
 export * from './IPlatformStatsService';
 export * from './ISecurityService';
+export * from './IRequestsService';

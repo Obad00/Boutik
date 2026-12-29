@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 import type { CashMovement } from '../types';
 import { cashMovementsService } from '../services/client';
+import { usePendingStore } from './pendingStore';
+
+export interface CashInput {
+  type: 'in' | 'out';
+  amount: number;
+  reason: string;
+}
 
 interface CashState {
   movements: CashMovement[];
@@ -27,9 +34,10 @@ export const useCashStore = create<CashState>((set, get) => ({
   },
 
   recordMovement: async (shop_id, type, amount, reason) => {
-    await cashMovementsService.record(shop_id, type, amount, reason);
-    const movements = await cashMovementsService.list(shop_id);
-    set({ movements });
+    await usePendingStore.getState().sendOnce<CashInput, CashMovement>('cash', { type, amount, reason }, (m, id) =>
+      cashMovementsService.record(shop_id, m.type, m.amount, m.reason, undefined, id));
+    // Déjà enregistré : une actualisation ratée ne doit pas le faire recommencer.
+    await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
   },
 
   todayIn: () =>

@@ -6,7 +6,7 @@ export const APP_TITLE = `${APP_NAME} — Gestion de boutique`;
 export const APP_DESCRIPTION = 'Caisse et gestion pour boutiques et épiceries de quartier au Sénégal.';
 
 // Envoyée au serveur pour savoir quand plus aucune ancienne app n'est utilisée.
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 /** Même durée que le serveur (App\Support\AdminAccess), qui applique la règle. */
 export const ADMIN_IDLE_MS = 15 * 60 * 1000;

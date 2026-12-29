@@ -1,6 +1,7 @@
 import type { IOrdersService, CreateOrderInput } from '../interfaces';
 import type { Order, OrderItem } from '../../types';
-import { db, uid, nowISO } from './db';
+import { cartTotal } from '../../lib/money';
+import { db, once, uid, nowISO } from './db';
 import { productsService } from './products.service';
 import { stockMovementsService } from './stock-movements.service';
 import { cashMovementsService } from './cash-movements.service';
@@ -14,8 +15,19 @@ class MockOrdersService implements IOrdersService {
     return db.orders.filter((o) => o.shop_id === shop_id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
 
-  async create(shop_id: string, input: CreateOrderInput): Promise<Order> {
+  async create(shop_id: string, input: CreateOrderInput, request_id: string): Promise<Order> {
+    return once(request_id, () => this.record(shop_id, input));
+  }
+
+  private async record(shop_id: string, { ...input }: CreateOrderInput): Promise<Order> {
     await delay();
+    input.total = cartTotal(input.items);
+    if (input.new_customer) {
+      const { name, phone } = input.new_customer;
+      const customer = await customersService.create(shop_id, { name, phone });
+      input.customer_id = customer.id;
+      input.customer_name = customer.name;
+    }
 
     if (input.payment_mode === 'credit' && !input.customer_id) {
       throw new Error('Un client est requis pour une vente à crédit');

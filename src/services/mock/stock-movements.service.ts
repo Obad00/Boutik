@@ -1,6 +1,6 @@
 import type { IStockMovementsService } from '../interfaces';
 import type { StockMovement, StockMovementType } from '../../types';
-import { db, uid, nowISO } from './db';
+import { db, once, uid, nowISO } from './db';
 import { productsService } from './products.service';
 
 const delay = (ms = 80) => new Promise((r) => setTimeout(r, ms));
@@ -21,6 +21,18 @@ class MockStockMovementsService implements IStockMovementsService {
   }
 
   async record(
+    shop_id: string,
+    product_id: string,
+    product_name: string,
+    type: StockMovementType,
+    quantity: number,
+    reason: string,
+    request_id?: string
+  ): Promise<StockMovement> {
+    return once(request_id, () => this.add(shop_id, product_id, product_name, type, quantity, reason));
+  }
+
+  private async add(
     shop_id: string,
     product_id: string,
     product_name: string,

@@ -1,5 +1,7 @@
 // Generateur de commandes ESC/POS pour imprimante thermique 58mm.
 import type { Order } from '../../types';
+import { lineTotal } from '../money';
+import { printQuantity } from '../quantity';
 
 const ESC = 0x1b;
 const GS  = 0x1d;
@@ -87,8 +89,8 @@ export function buildReceiptBytes(
   // Articles
   b.align('left');
   for (const item of order.items) {
-    b.line(`${item.quantity} x ${item.product_name}`);
-    b.align('right').line(formatAmount(item.unit_price * item.quantity));
+    b.line(`${printQuantity(item.quantity)} x ${item.product_name}`);
+    b.align('right').line(formatAmount(lineTotal(item.unit_price, item.quantity)));
     b.align('left');
   }
   b.divider();

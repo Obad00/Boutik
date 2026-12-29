@@ -41,6 +41,9 @@ export function clearToken(scope: Exclude<AuthScope, 'none'>): void {
   storageFor(scope).remove(TOKEN_KEYS[scope]);
 }
 
+/** Au-delà, un réseau faible ne répondra plus : l'écran doit reprendre la main. */
+const TIMEOUT_MS = 20_000;
+
 interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -85,13 +88,21 @@ async function sendRequest<T>(path: string, options: ApiFetchOptions): Promise<T
   const { method = 'GET', body, scope = 'shop', device } = options;
 
   const token = scope === 'none' ? null : getToken(scope);
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: buildHeaders(scope, device),
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  const text = await res.text();
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: buildHeaders(scope, device),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: abort.signal,
+    });
+    text = await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
   const json = text ? JSON.parse(text) : null;
 
   if (!res.ok) {

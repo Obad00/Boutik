@@ -7,16 +7,32 @@ import { useCartStore } from '../store/cartStore';
 import { useOrdersStore } from '../store/ordersStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { usePrinter } from '../hooks/usePrinter';
+import { usePendingOperation } from '../hooks/usePendingOperation';
 import { ProductSearchBar } from '../components/sale/ProductSearchBar';
 import { CategoryFilter } from '../components/sale/CategoryFilter';
 import { ProductGrid } from '../components/sale/ProductGrid';
 import { Cart } from '../components/sale/Cart';
 import { CartDrawer } from '../components/sale/CartDrawer';
-import { PaymentModal } from '../components/sale/PaymentModal';
+import { PaymentModal, type SaleCustomer, type SaleIssue } from '../components/sale/PaymentModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
 import { ReceiptCard } from '../components/receipt/ReceiptCard';
+import { ServiceError, errorMessage } from '../services/errors';
+import type { CreateOrderInput } from '../services/interfaces';
 import type { PaymentMode } from '../types';
+
+/** Ce que le boutiquier doit trancher après un refus du serveur. */
+function saleIssue(error: unknown): SaleIssue | null {
+  if (!error) return null;
+  const data = error instanceof ServiceError ? error.data : {};
+  if (data.code === 'price_changed' && Array.isArray(data.changes)) {
+    return { kind: 'prices', changes: data.changes, total: Number(data.total) };
+  }
+  if (data.code === 'customer_exists' && Array.isArray(data.customers)) {
+    return { kind: 'customer', matches: data.customers };
+  }
+  return { kind: 'message', text: errorMessage(error) };
+}
 
 export function SalePage() {
   const { shop_id } = useShop();
@@ -27,17 +43,19 @@ export function SalePage() {
 
   const customers = useCustomersStore((s) => s.customers);
   const fetchCustomers = useCustomersStore((s) => s.fetchAll);
-  const createCustomer = useCustomersStore((s) => s.createCustomer);
 
   const settings = useSettingsStore((s) => s.settings);
   const fetchSettings = useSettingsStore((s) => s.fetch);
 
   const lines = useCartStore((s) => s.lines);
   const addProduct = useCartStore((s) => s.addProduct);
+  const applyPrices = useCartStore((s) => s.applyPrices);
   const clearCart = useCartStore((s) => s.clear);
   const total = useCartStore((s) => s.total());
 
   const createOrder = useOrdersStore((s) => s.createOrder);
+  const sale = usePendingOperation<CreateOrderInput>('sale');
+  const issue = useMemo(() => saleIssue(sale.error), [sale.error]);
   const printer = usePrinter();
 
   const inCart = useMemo(() => Object.fromEntries(lines.map((l) => [l.product_id, l.quantity])), [lines]);
@@ -45,9 +63,9 @@ export function SalePage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
-  const [paymentOpen, setPaymentOpen] = useState(false);
+  // App rouverte sur une vente non confirmée : la montrer tout de suite.
+  const [paymentOpen, setPaymentOpen] = useState(!!sale.pending);
   const [receiptOpen, setReceiptOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [lastOrder, setLastOrder] = useState<ReturnType<typeof useOrdersStore.getState>['lastOrder']>(null);
 
   useEffect(() => {
@@ -65,32 +83,45 @@ export function SalePage() {
     });
   }, [products, search, category]);
 
-  async function handleConfirmPayment(mode: PaymentMode, customer?: { id?: string; name: string; phone?: string }) {
-    if (!shop_id) return;
-    setSubmitting(true);
-    try {
-      let customer_id = customer?.id;
-      let customer_name = customer?.name;
-      if (mode === 'credit' && customer && !customer.id) {
-        const created = await createCustomer(shop_id, { name: customer.name, phone: customer.phone });
-        customer_id = created.id;
-        customer_name = created.name;
-      }
-      const order = await createOrder(shop_id, {
-        items: lines,
-        total,
-        payment_mode: mode,
-        customer_id,
-        customer_name,
-      });
-      setLastOrder(order);
-      clearCart();
-      setPaymentOpen(false);
-      setReceiptOpen(true);
-      await fetchProducts(shop_id);
-    } finally {
-      setSubmitting(false);
-    }
+  function saleInput(mode: PaymentMode, customer?: SaleCustomer): CreateOrderInput {
+    const cart = useCartStore.getState();
+    return {
+      items: cart.lines,
+      total: cart.total(),
+      payment_mode: mode,
+      customer_id: customer?.id,
+      customer_name: customer?.name,
+      // Créé par le serveur avec la vente : les deux, ou rien.
+      new_customer:
+        customer && !customer.id ? { name: customer.name, phone: customer.phone, confirmed: customer.confirmed } : undefined,
+    };
+  }
+
+  async function record(input: CreateOrderInput) {
+    const order = await createOrder(shop_id!, input);
+    clearCart();
+    setLastOrder(order);
+    setPaymentOpen(false);
+    setCartDrawerOpen(false);
+    setReceiptOpen(true);
+    // La vente est enregistrée : le ticket n'attend pas le réseau.
+    void fetchProducts(shop_id!).catch(() => undefined);
+    if (order.payment_mode === 'credit') void fetchCustomers(shop_id!).catch(() => undefined);
+  }
+
+  function handleConfirmPayment(mode: PaymentMode, customer?: SaleCustomer) {
+    void sale.run(() => record(saleInput(mode, customer)));
+  }
+
+  function handleAcceptPrices(mode: PaymentMode, customer?: SaleCustomer) {
+    if (issue?.kind === 'prices') applyPrices(issue.changes);
+    handleConfirmPayment(mode, customer);
+  }
+
+  function handleClosePayment() {
+    setPaymentOpen(false);
+    if (sale.error && shop_id) void fetchProducts(shop_id).catch(() => undefined);
+    sale.clearError();
   }
 
   async function handlePrintBluetooth() {
@@ -135,7 +166,7 @@ export function SalePage() {
             <CategoryFilter categories={categories} selected={category} onSelect={setCategory} />
           </div>
           {filtered.length > 0 ? (
-            <ProductGrid products={filtered} inCart={inCart} onAdd={(p) => addProduct(p, 1)} />
+            <ProductGrid products={filtered} inCart={inCart} onAdd={(p) => (sale.pending ? setPaymentOpen(true) : addProduct(p, 1))} />
           ) : products.length > 0 ? (
             <EmptyState icon={<SearchX size={22} />} title="Aucun article trouvé" subtitle="Essayez un autre nom ou une autre catégorie." />
           ) : (
@@ -159,11 +190,17 @@ export function SalePage() {
       <PaymentModal
         key={lastOrder?.id ?? 'first-sale'}
         open={paymentOpen}
-        onClose={() => setPaymentOpen(false)}
+        onClose={handleClosePayment}
         total={total}
         customers={customers}
         onConfirm={handleConfirmPayment}
-        isSubmitting={submitting}
+        isSubmitting={sale.isBusy}
+        pending={sale.pending}
+        isUnconfirmed={sale.isUnconfirmed}
+        issue={issue}
+        onRetry={() => sale.pending && void sale.run(() => record(sale.pending!))}
+        onModify={() => sale.pending && void sale.modify(() => record(sale.pending!))}
+        onAcceptPrices={handleAcceptPrices}
       />
 
       <Modal open={receiptOpen} onClose={() => setReceiptOpen(false)} title="Ticket de vente">

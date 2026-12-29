@@ -7,6 +7,8 @@
 // qui ne supportent pas l'evenement afterprint).
 
 import type { Order } from '../../types';
+import { lineTotal } from '../money';
+import { printQuantity } from '../quantity';
 
 const PRINT_AREA_ID = 'boutik-print-area';
 
@@ -40,8 +42,8 @@ function buildReceiptHtml(
     .map(
       (item) =>
         `<tr>
-          <td class="bpa-item-name">${item.quantity} x ${escapeHtml(item.product_name)}</td>
-          <td class="bpa-item-price">${formatAmount(item.unit_price * item.quantity)}</td>
+          <td class="bpa-item-name">${printQuantity(item.quantity)} x ${escapeHtml(item.product_name)}</td>
+          <td class="bpa-item-price">${formatAmount(lineTotal(item.unit_price, item.quantity))}</td>
         </tr>`,
     )
     .join('');

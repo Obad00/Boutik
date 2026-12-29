@@ -12,8 +12,14 @@ class ApiCreditPaymentsService implements ICreditPaymentsService {
     return payments.filter((p) => p.customer_id === customer_id);
   }
 
-  async record(_shop_id: string, customer_id: string, _customer_name: string, amount: number): Promise<CreditPayment> {
-    return apiFetch<CreditPayment>('/credit-payments', { method: 'POST', body: { customer_id, amount } });
+  async record(
+    _shop_id: string,
+    customer_id: string,
+    _customer_name: string,
+    amount: number,
+    request_id: string
+  ): Promise<CreditPayment> {
+    return apiFetch<CreditPayment>('/credit-payments', { method: 'POST', body: { customer_id, amount, request_id } });
   }
 }
 

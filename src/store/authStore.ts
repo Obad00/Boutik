@@ -4,6 +4,7 @@ import type { ActivationInput } from '../services/interfaces';
 import { authService } from '../services/client';
 import { ServiceError, errorMessage } from '../services/errors';
 import { useCartStore } from './cartStore';
+import { usePendingStore } from './pendingStore';
 
 /** Ce que l'écran de connexion doit montrer ensuite. */
 export type LoginResult = 'ok' | 'secret' | 'activation' | 'failed';
@@ -25,12 +26,10 @@ interface AuthState {
   disconnected: () => void;
 }
 
-/** Le panier gardé après une déconnexion n'est jamais repris par une autre boutique. */
-let lastShopId: string | null = null;
-
+/** Chaque boutique retrouve son panier et ses opérations à confirmer, jamais ceux d'une autre. */
 function enter(session: AuthSession) {
-  if (lastShopId && lastShopId !== session.shop.id) useCartStore.getState().clear();
-  lastShopId = session.shop.id;
+  useCartStore.getState().open(session.shop.id);
+  usePendingStore.getState().open(session.shop.id);
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({

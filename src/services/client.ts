@@ -9,6 +9,7 @@ export { ordersService } from './api/orders.service';
 export { stockMovementsService } from './api/stock-movements.service';
 export { cashMovementsService } from './api/cash-movements.service';
 export { creditPaymentsService } from './api/credit-payments.service';
+export { requestsService } from './api/requests.service';
 export { settingsService } from './api/settings.service';
 export { authService } from './api/auth.service';
 export { securityService } from './api/security.service';

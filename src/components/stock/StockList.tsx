@@ -3,6 +3,7 @@ import type { Product, Category } from '../../types';
 import { UNIT_LABELS } from '../../types';
 import { formatFCFA } from '../../lib/currency';
 import { Badge } from '../ui/Badge';
+import { formatQuantity } from '../../lib/quantity';
 
 interface Props {
   products: Product[];
@@ -27,12 +28,12 @@ export function StockList({ products, categories, onRestock }: Props) {
                 <div className="mt-1.5 flex items-center gap-2">
                   {low && (
                     <Badge tone={p.stock_quantity <= 0 ? 'danger' : 'warning'}>
-                      <AlertTriangle size={11} /> {p.stock_quantity} {UNIT_LABELS[p.unit]}
+                      <AlertTriangle size={11} /> {formatQuantity(p.stock_quantity)} {UNIT_LABELS[p.unit]}
                     </Badge>
                   )}
                   {!low && (
                     <span className="text-xs text-[var(--color-ink-soft)]">
-                      {p.stock_quantity} {UNIT_LABELS[p.unit]} en stock
+                      {formatQuantity(p.stock_quantity)} {UNIT_LABELS[p.unit]} en stock
                     </span>
                   )}
                 </div>
@@ -72,10 +73,10 @@ export function StockList({ products, categories, onRestock }: Props) {
                   <td className="px-5 py-3">
                     {low ? (
                       <Badge tone={p.stock_quantity <= 0 ? 'danger' : 'warning'}>
-                        <AlertTriangle size={11} /> {p.stock_quantity} {UNIT_LABELS[p.unit]}
+                        <AlertTriangle size={11} /> {formatQuantity(p.stock_quantity)} {UNIT_LABELS[p.unit]}
                       </Badge>
                     ) : (
-                      <span>{p.stock_quantity} {UNIT_LABELS[p.unit]}</span>
+                      <span>{formatQuantity(p.stock_quantity)} {UNIT_LABELS[p.unit]}</span>
                     )}
                   </td>
                   <td className="px-5 py-3 text-right">

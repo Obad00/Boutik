@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
-import { Button } from '../ui/Button';
+import { OnceActions } from '../ui/OnceActions';
+import { usePendingOperation } from '../../hooks/usePendingOperation';
 import type { Customer } from '../../types';
 import { formatFCFA } from '../../lib/currency';
 
@@ -12,22 +13,16 @@ interface Props {
 }
 
 export function CreditPaymentForm({ customer, onClose, onSubmit }: Props) {
-  const [amount, setAmount] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const operation = usePendingOperation<{ amount: number }>(`repayment:${customer?.id}`);
+  const { pending } = operation;
+  const [amount, setAmount] = useState(pending ? String(pending.amount) : '');
 
   if (!customer) return null;
 
-  async function handleSubmit() {
+  async function send(action: typeof operation.run) {
     const amt = Number(amount);
     if (!amt || amt <= 0) return;
-    setSubmitting(true);
-    try {
-      await onSubmit(customer!.id, customer!.name, amt);
-      setAmount('');
-      onClose();
-    } finally {
-      setSubmitting(false);
-    }
+    if (await action(() => onSubmit(customer!.id, customer!.name, amt))) onClose();
   }
 
   return (
@@ -36,13 +31,19 @@ export function CreditPaymentForm({ customer, onClose, onSubmit }: Props) {
         <p className="text-sm text-[var(--color-ink-soft)]">
           Dette actuelle : <span className="font-semibold text-[var(--color-credit)]">{formatFCFA(customer.current_debt)}</span>
         </p>
-        <Input label="Montant remboursé (FCFA)" type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-        <button onClick={() => setAmount(String(customer.current_debt))} className="text-sm font-semibold text-[var(--color-accent)] self-start">
-          Rembourser la totalité
-        </button>
-        <Button size="lg" fullWidth onClick={handleSubmit} disabled={submitting || !amount}>
-          {submitting ? 'Enregistrement…' : 'Enregistrer le remboursement'}
-        </Button>
+        <Input label="Montant remboursé (FCFA)" type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={!!pending} autoFocus />
+        {!pending && (
+          <button onClick={() => setAmount(String(customer.current_debt))} className="min-h-11 text-sm font-semibold text-[var(--color-accent)] self-start">
+            Rembourser la totalité
+          </button>
+        )}
+        <OnceActions
+          {...operation}
+          label="Enregistrer le remboursement"
+          disabled={!amount}
+          onSubmit={() => send(operation.run)}
+          onModify={() => send(operation.modify)}
+        />
       </div>
     </Modal>
   );

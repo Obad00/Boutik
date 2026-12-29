@@ -10,6 +10,7 @@ export interface IStockMovementsService {
     product_name: string,
     type: StockMovementType,
     quantity: number,
-    reason: string
+    reason: string,
+    request_id?: string
   ): Promise<StockMovement>;
 }

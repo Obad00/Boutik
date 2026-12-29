@@ -37,7 +37,8 @@ export function StockPage() {
     const product = products.find((p) => p.id === productId);
     if (!product) return;
     await restock(shop_id, productId, product.name, quantity);
-    await fetchProducts(shop_id);
+    // Déjà enregistré : une actualisation ratée ne doit pas le faire recommencer.
+    await fetchProducts(shop_id).catch(() => undefined);
   }
 
   return (
@@ -69,6 +70,7 @@ export function StockPage() {
       )}
 
       <RestockForm
+        key={restockTarget?.id}
         product={restockTarget}
         onClose={() => setRestockTarget(null)}
         onSubmit={(id, qty) => handleRestock(id, qty)}

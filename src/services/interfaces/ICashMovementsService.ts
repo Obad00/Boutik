@@ -8,6 +8,7 @@ export interface ICashMovementsService {
     type: CashMovementType,
     amount: number,
     reason: string,
-    order_id?: string
+    order_id?: string,
+    request_id?: string
   ): Promise<CashMovement>;
 }

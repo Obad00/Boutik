@@ -2,6 +2,7 @@ import { ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 import type { StockMovement } from '../../types';
 import { EmptyState } from '../ui/EmptyState';
 import { History } from 'lucide-react';
+import { formatQuantity } from '../../lib/quantity';
 
 export function StockMovementHistory({ movements }: { movements: StockMovement[] }) {
   if (movements.length === 0) {
@@ -23,7 +24,7 @@ export function StockMovementHistory({ movements }: { movements: StockMovement[]
           </div>
           <div className="text-right shrink-0">
             <p className={`font-mono-num font-semibold text-sm ${m.type === 'in' ? 'text-[var(--color-cash-in)]' : 'text-[var(--color-cash-out)]'}`}>
-              {m.type === 'in' ? '+' : '-'}{m.quantity}
+              {m.type === 'in' ? '+' : '-'}{formatQuantity(m.quantity)}
             </p>
             <p className="text-[10px] text-[var(--color-ink-faint)]">
               {new Date(m.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}

@@ -15,6 +15,15 @@ export function uid(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}${Date.now().toString(36).slice(-4)}`;
 }
 
+/** Opérations déjà faites, par numéro : la même opération renvoyée rend le premier résultat. */
+export const doneRequests = new Map<string, unknown>();
+
+export async function once<T>(request_id: string | undefined, record: () => Promise<T>): Promise<T> {
+  if (!request_id) return record();
+  if (!doneRequests.has(request_id)) doneRequests.set(request_id, await record());
+  return doneRequests.get(request_id) as T;
+}
+
 export function nowISO(): string {
   return new Date().toISOString();
 }

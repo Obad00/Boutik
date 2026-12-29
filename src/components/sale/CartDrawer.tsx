@@ -3,7 +3,9 @@ import { useCartStore } from '../../store/cartStore';
 import { Cart } from './Cart';
 import { Modal } from '../ui/Modal';
 import { formatFCFA } from '../../lib/currency';
-import { formatQuantity } from '../../lib/quantity';
+import { allowsDecimals, formatQuantity } from '../../lib/quantity';
+import { usePendingStore } from '../../store/pendingStore';
+import type { ProductUnit } from '../../types';
 
 export function CartDrawer({
   open,
@@ -16,7 +18,9 @@ export function CartDrawer({
 }) {
   const lines = useCartStore((s) => s.lines);
   const total = useCartStore((s) => s.total());
-  const count = lines.reduce((sum, l) => sum + l.quantity, 0);
+  const isLocked = usePendingStore((s) => 'sale' in s.items);
+  // 1,5 kg de riz compte pour un article : « 3,5 articles » ne voudrait rien dire.
+  const count = lines.reduce((sum, l) => sum + (allowsDecimals(l.unit as ProductUnit) ? 1 : l.quantity), 0);
 
   return (
     <div className="lg:hidden">
@@ -43,7 +47,7 @@ export function CartDrawer({
               onClick={onCheckout}
               className="tap-scale shrink-0 h-14 px-5 rounded-xl bg-[var(--color-primary)] text-white font-semibold"
             >
-              Encaisser
+              {isLocked ? 'À confirmer' : 'Encaisser'}
             </button>
           </div>
         )}

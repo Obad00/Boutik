@@ -1,27 +1,39 @@
 import { create } from 'zustand';
 import type { CartLine, Product } from '../types';
+import { cartTotal } from '../lib/money';
+import { roundQuantity } from '../lib/quantity';
+import { readData, writeData } from '../services/phoneData';
 
 interface CartState {
+  shopId: string | null;
+  /** Reprend le panier gardé sur ce téléphone pour cette boutique. */
+  open: (shopId: string) => void;
   lines: CartLine[];
   addProduct: (product: Product, quantity?: number) => void;
   incrementLine: (product_id: string, step?: number) => void;
   decrementLine: (product_id: string, step?: number) => void;
   setQuantity: (product_id: string, quantity: number) => void;
   removeLine: (product_id: string) => void;
+  applyPrices: (changes: { product_id: string; new_price: number }[]) => void;
   clear: () => void;
   total: () => number;
 }
 
 export const useCartStore = create<CartState>((set, get) => ({
+  shopId: null,
   lines: [],
+
+  open: (shopId) => {
+    if (get().shopId !== shopId) set({ shopId, lines: readData<CartLine[]>('cart', shopId, []) });
+  },
 
   addProduct: (product, quantity = 1) => {
     set((state) => {
       const existing = state.lines.find((l) => l.product_id === product.id);
       if (existing) {
-        const newQty = Math.min(existing.quantity + quantity, product.stock_quantity);
+        const newQty = Math.min(roundQuantity(existing.quantity + quantity), product.stock_quantity);
         return {
-          lines: state.lines.map((l) => (l.product_id === product.id ? { ...l, quantity: newQty } : l)),
+          lines: state.lines.map((l) => (l.product_id === product.id ? { ...l, quantity: newQty, stock_available: product.stock_quantity } : l)),
         };
       }
       const qty = Math.min(quantity, product.stock_quantity);
@@ -41,7 +53,7 @@ export const useCartStore = create<CartState>((set, get) => ({
   incrementLine: (product_id, step = 1) => {
     set((state) => ({
       lines: state.lines.map((l) =>
-        l.product_id === product_id ? { ...l, quantity: Math.min(l.quantity + step, l.stock_available) } : l
+        l.product_id === product_id ? { ...l, quantity: Math.min(roundQuantity(l.quantity + step), l.stock_available) } : l
       ),
     }));
   },
@@ -49,7 +61,7 @@ export const useCartStore = create<CartState>((set, get) => ({
   decrementLine: (product_id, step = 1) => {
     set((state) => ({
       lines: state.lines
-        .map((l) => (l.product_id === product_id ? { ...l, quantity: l.quantity - step } : l))
+        .map((l) => (l.product_id === product_id ? { ...l, quantity: roundQuantity(l.quantity - step) } : l))
         .filter((l) => l.quantity > 0),
     }));
   },
@@ -66,7 +78,20 @@ export const useCartStore = create<CartState>((set, get) => ({
     set((state) => ({ lines: state.lines.filter((l) => l.product_id !== product_id) }));
   },
 
+  applyPrices: (changes) => {
+    set((state) => ({
+      lines: state.lines.map((l) => {
+        const change = changes.find((c) => c.product_id === l.product_id);
+        return change ? { ...l, unit_price: change.new_price } : l;
+      }),
+    }));
+  },
+
   clear: () => set({ lines: [] }),
 
-  total: () => get().lines.reduce((sum, l) => sum + l.unit_price * l.quantity, 0),
+  total: () => cartTotal(get().lines),
 }));
+
+useCartStore.subscribe((state, previous) => {
+  if (state.shopId && state.shopId === previous.shopId && state.lines !== previous.lines) writeData('cart', state.shopId, state.lines);
+});

@@ -7,10 +7,10 @@ class ApiOrdersService implements IOrdersService {
     return apiFetch<Order[]>('/orders');
   }
 
-  async create(_shop_id: string, input: CreateOrderInput): Promise<Order> {
+  async create(_shop_id: string, input: CreateOrderInput, request_id: string): Promise<Order> {
     // Toute la logique de transaction (verrou stock, mouvements, dette/encaissement)
     // vit désormais côté serveur dans une seule requête — voir OrderController::store.
-    return apiFetch<Order>('/orders', { method: 'POST', body: input });
+    return apiFetch<Order>('/orders', { method: 'POST', body: { ...input, request_id } });
   }
 }
 

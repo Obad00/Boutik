@@ -1,6 +1,6 @@
 import type { ICashMovementsService } from '../interfaces';
 import type { CashMovement, CashMovementType } from '../../types';
-import { db, uid, nowISO } from './db';
+import { db, once, uid, nowISO } from './db';
 
 const delay = (ms = 80) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,6 +20,17 @@ class MockCashMovementsService implements ICashMovementsService {
   }
 
   async record(
+    shop_id: string,
+    type: CashMovementType,
+    amount: number,
+    reason: string,
+    order_id?: string,
+    request_id?: string
+  ): Promise<CashMovement> {
+    return once(request_id, () => this.add(shop_id, type, amount, reason, order_id));
+  }
+
+  private async add(
     shop_id: string,
     type: CashMovementType,
     amount: number,

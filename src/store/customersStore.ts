@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Customer, CustomerInput, CreditPayment } from '../types';
 import { customersService, creditPaymentsService } from '../services/client';
+import { usePendingStore } from './pendingStore';
 
 interface CustomersState {
   customers: Customer[];
@@ -44,7 +45,9 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
   },
 
   recordPayment: async (shop_id, customer_id, customer_name, amount) => {
-    await creditPaymentsService.record(shop_id, customer_id, customer_name, amount);
-    await get().fetchAll(shop_id);
+    await usePendingStore.getState().sendOnce(`repayment:${customer_id}`, { amount }, (p, id) =>
+      creditPaymentsService.record(shop_id, customer_id, customer_name, p.amount, id));
+    // Déjà enregistré : une actualisation ratée ne doit pas le faire recommencer.
+    await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
   },
 }));

@@ -1,6 +1,7 @@
 import { Printer, Bluetooth, Check } from 'lucide-react';
 import type { Order } from '../../types';
 import { formatFCFA } from '../../lib/currency';
+import { lineTotal } from '../../lib/money';
 import { formatQuantity } from '../../lib/quantity';
 import { Button } from '../ui/Button';
 
@@ -61,7 +62,7 @@ export function ReceiptCard({
               <span className="min-w-0 break-words">
                 {formatQuantity(item.quantity)} x {item.product_name}
               </span>
-              <span className="whitespace-nowrap">{formatFCFA(item.unit_price * item.quantity)}</span>
+              <span className="whitespace-nowrap">{formatFCFA(lineTotal(item.unit_price, item.quantity))}</span>
             </div>
           ))}
         </div>

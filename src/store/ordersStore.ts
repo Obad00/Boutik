@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Order } from '../types';
 import { ordersService } from '../services/client';
+import { usePendingStore } from './pendingStore';
 import type { CreateOrderInput } from '../services/interfaces';
 
 interface OrdersState {
@@ -23,10 +24,10 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   },
 
   createOrder: async (shop_id, input) => {
-    const order = await ordersService.create(shop_id, input);
+    const order = await usePendingStore.getState().sendOnce('sale', input, (sale, id) => ordersService.create(shop_id, sale, id));
     set({ lastOrder: order });
-    // La vente est enregistrée : une actualisation ratée ne doit pas la faire recommencer.
-    await get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
+    // La vente est enregistrée : le ticket n'attend pas l'actualisation, et son échec ne change rien.
+    void get().fetchAll(shop_id).catch(() => set({ isLoading: false }));
     return order;
   },
 }));

@@ -39,6 +39,7 @@ export function CreditPage() {
       </div>
 
       <CreditPaymentForm
+        key={paymentTarget?.id}
         customer={paymentTarget}
         onClose={() => setPaymentTarget(null)}
         onSubmit={(id, name, amount) => recordPayment(shop_id!, id, name, amount)}

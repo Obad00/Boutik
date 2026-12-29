@@ -18,7 +18,8 @@ class ApiStockMovementsService implements IStockMovementsService {
     _product_name: string,
     type: StockMovementType,
     quantity: number,
-    _reason: string
+    _reason: string,
+    request_id?: string
   ): Promise<StockMovement> {
     // Seul le réapprovisionnement (type 'in') a un endpoint dédié côté backend —
     // les mouvements 'out' sont générés uniquement par la transaction de vente
@@ -28,7 +29,7 @@ class ApiStockMovementsService implements IStockMovementsService {
     }
     return apiFetch<StockMovement>('/stock-movements/restock', {
       method: 'POST',
-      body: { product_id, quantity },
+      body: { product_id, quantity, request_id },
     });
   }
 }
